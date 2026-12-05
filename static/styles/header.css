@@ -1,56 +1,70 @@
-/* Стили для header */
-header {
-    background: #4CAF50; /* Зелёный фон */
-    color: white;
-    text-align: center;
-    padding: 20px; /* Отступы */
-    flex-shrink: 0; /* Запрещаем сжимать header */
-    border-bottom-left-radius: 10px; /* Радиус для левого нижнего угла */
-    border-bottom-right-radius: 10px; /* Радиус для правого нижнего угла */
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 500;
+    background: rgba(7, 11, 22, 0.72);
+    backdrop-filter: blur(18px) saturate(140%);
+    border-bottom: 1px solid var(--border);
 }
 
-header h1 {
-    font-size: 2.5rem;
-    line-height: none;
-}
-
-header p {
-    font-size: 1.2rem;
-    padding: 10px;
-}
-
-/* Стили для контейнера */
-.header-flex {
+.header-inner {
     display: flex;
-
-    gap: 10px;
-    width: 100%;
-    padding: 10px;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    margin-bottom: 20px;
+    align-items: center;
+    gap: 16px;
+    min-height: 72px;
 }
 
-/* Стили для h2 */
-.header-flex h2 {
-    margin: 0; /* Убираем стандартные отступы у h2 */
-    font-size: 1.5rem; /* Размер шрифта */
-    flex: 1; /* Занимает всё доступное пространство */
+.brand {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #c4b5fd, #67e8f9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    white-space: nowrap;
 }
 
-.header-flex h3 {
-    font-size: 1.17rem;
-    padding: 5px;
+.menu {
+    margin-left: auto;
 }
 
-/* Стили для select */
-.header-flex select {
-    padding: 5px 10px; /* Добавляем внутренние отступы */
-    border: 1px solid #ccc; /* Граница */
-    border-radius: 4px; /* Скругление углов */
-    font-size: 1rem; /* Размер шрифта */
-    min-width: 202.4px; /* Минимальная ширина для select */
-    margin-right: 10px;
+.menu ul {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.menu a {
+    display: inline-flex;
+    padding: 0.55rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.menu a:hover {
+    color: var(--text);
+    background: var(--glass);
+}
+
+.menu a.is-active {
+    color: var(--text);
+    background: var(--glass-strong);
+    border-color: var(--border);
+}
+
+.menu-toggle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.menu-icon {
+    display: none;
 }

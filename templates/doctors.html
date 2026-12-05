@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Python Assistant</title>
-    <link rel="icon" href="static/favicon.ico" type="image/x-icon">
+    <title>Personal Assistant — Доктора</title>
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/styles/base.css">
     <link rel="stylesheet" href="/static/styles/header.css">
     <link rel="stylesheet" href="/static/styles/main.css">
@@ -15,75 +18,100 @@
     <link rel="stylesheet" href="/static/styles/modal_doctors.css">
 </head>
 <body>
-    <div class="container">
-        <input type="checkbox" id="menu-toggle" class="menu-toggle">
-        <label for="menu-toggle" class="menu-icon">&#9776;</label>
-        <nav class="menu">
-            <ul>
-                <li><a href="/">Главная страница</a></li>
-            </ul>
-        </nav>
-        <header>
-            <div class="header-content">
-                <h1>Избранные доктора</h1>
-            </div>
-        </header>
-        <main>
-            <div class="main-content">
-                <button id="add-doctor" class="submit-button">Добавить доктора</button>
-                <div id="modal-doctor" class="modal">
-                    <div class="modal-content">
-                        <span class="close">&times;</span>
-                        <h2>Добавить нового доктора</h2>
-                        <form action="/doctors/add-doctor" method="post">
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="/">Personal Assistant</a>
+            <input type="checkbox" id="menu-toggle" class="menu-toggle">
+            <label for="menu-toggle" class="menu-icon" aria-label="Открыть меню">
+                <span></span>
+                <span></span>
+                <span></span>
+            </label>
+            <nav class="menu" aria-label="Основная навигация">
+                <ul>
+                    <li><a href="/">Главная</a></li>
+                    <li><a href="/doctors/" class="is-active">Доктора</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
 
-                            <label for="full_name">Имя: *</label>
-                            <input type="text" id="full_name" name="full_name" required>
-
-                            <label for="specialization">Специализация: *</label>
-                            <input type="text" id="specialization" name="specialization" required>
-
-                            <label for="price">Цена приема: *</label>
-                            <input type="text" id="price" name="price" required>
-
-                            <label for="address">Адрес: *</label>
-                            <input type="text" id="address" name="address" required>
-
-                            <button type="submit" class="submit-button">Добавить</button>
-                        </form>
-                    </div>
+    <main>
+        <div class="container">
+            <section class="hero hero-row">
+                <div>
+                    <h1>Избранные доктора</h1>
+                    <p class="muted">Сохраняйте специалистов и их контакты в одном списке.</p>
                 </div>
-                <div id="weather-container" class="weather-grid">
-                    {% for doctor_id, full_name, spec, price, address in doctors %}
-                    <div class="weather-card">
-                        <button class="close-btn">×</button>
-                        <div id="delete-modal" class="modal">
-                            <div class="modal-content">
-                                <span class="close">&times;</span>
-                                <p>Точно удалить?</p>
-                                <div class="modal-buttons">
-                                    <form action="/doctors/delete-doctor" method="post">
-                                        <input type="hidden" name="doctor_id" value="{{ doctor_id }}">
-                                        <button type="submit" class="delete-btn">Удалить</button>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                        <h3>{{ full_name }}</h3>
-                        <p>Специализация: {{ spec }}</p>
-                        <p>Цена приема: {{ price }}</p>
-                        <p>Адрес: {{ address }}</p>
+                <button type="button" id="add-doctor" class="submit-button">+ Добавить доктора</button>
+            </section>
+
+            <div id="weather-container" class="weather-grid">
+                {% for doctor_id, full_name, spec, price, address in doctors %}
+                <article class="weather-card doctor-card">
+                    <button
+                        type="button"
+                        class="close-btn"
+                        data-doctor-id="{{ doctor_id }}"
+                        data-doctor-name="{{ full_name }}"
+                        aria-label="Удалить доктора {{ full_name }}"
+                    >×</button>
+                    <h3>{{ full_name }}</h3>
+                    <div class="doctor-meta">
+                        <p><span>Специализация</span><strong>{{ spec }}</strong></p>
+                        <p><span>Цена приёма</span><strong>{{ price }}</strong></p>
+                        <p><span>Адрес</span><strong>{{ address }}</strong></p>
                     </div>
-                    {% endfor %}
-                </div>
+                </article>
+                {% endfor %}
             </div>
-        </main>
-        <footer>
-            <div class="footer-content">
-                <p>&copy; 2025 Personal Assistant. Все права защищены.</p>
-            </div>
-        </footer>
+        </div>
+    </main>
+
+    <div id="modal-doctor" class="modal">
+        <div class="modal-content">
+            <button type="button" class="close" aria-label="Закрыть">&times;</button>
+            <h2>Новый доктор</h2>
+            <form action="/doctors/add-doctor" method="post">
+                <label class="field" for="full_name">
+                    <span class="field-label">Имя *</span>
+                    <input type="text" id="full_name" name="full_name" placeholder="Иванов Иван" required>
+                </label>
+                <label class="field" for="specialization">
+                    <span class="field-label">Специализация *</span>
+                    <input type="text" id="specialization" name="specialization" placeholder="Терапевт" required>
+                </label>
+                <label class="field" for="price">
+                    <span class="field-label">Цена приёма *</span>
+                    <input type="text" id="price" name="price" placeholder="1500 ₽" required>
+                </label>
+                <label class="field" for="address">
+                    <span class="field-label">Адрес *</span>
+                    <input type="text" id="address" name="address" placeholder="ул. Ленина, 1" required>
+                </label>
+                <button type="submit" class="submit-button">Добавить</button>
+            </form>
+        </div>
     </div>
-   <script src="/static/javascript/modal_doctors.js"></script>
+
+    <div id="delete-modal" class="modal">
+        <div class="modal-content">
+            <button type="button" class="close" aria-label="Закрыть">&times;</button>
+            <h2>Удалить доктора?</h2>
+            <p class="muted" id="delete-doctor-name"></p>
+            <form class="modal-actions" action="/doctors/delete-doctor" method="post">
+                <input type="hidden" id="delete-doctor-id" name="doctor_id" value="">
+                <button type="submit" class="btn-danger">Удалить</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Personal Assistant. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="/static/javascript/modal_doctors.js"></script>
 </body>
 </html>

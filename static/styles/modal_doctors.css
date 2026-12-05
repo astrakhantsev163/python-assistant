@@ -1,65 +1,67 @@
-/* The Modal (background) */
 .modal {
-  display: none; /* Hidden by default */
-  position: fixed; /* Stay in place */
-  z-index: 1; /* Sit on top */
-  left: 0;
-  top: 0;
-  width: 100%; /* Full width */
-  height: 100%; /* Full height */
-  overflow: auto; /* Enable scroll if needed */
-  background-color: rgb(0,0,0); /* Fallback color */
-  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
-  padding-top: 60px;
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    overflow: auto;
+    padding: 32px 16px;
+    background: rgba(3, 6, 15, 0.7);
+    backdrop-filter: blur(6px);
 }
 
-/* Modal Content/Box */
 .modal-content {
-  background-color: #fefefe;
-  margin: 5% auto; /* 15% from the top and centered */
-  padding: 20px;
-  border: 1px solid #888;
-  width: 80%; /* Could be more or less, depending on screen size */
-  max-width: 400px; /* Limit the maximum width */
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    margin: 8vh auto;
+    padding: 28px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: rgba(13, 20, 38, 0.95);
+    box-shadow: var(--shadow);
 }
 
-/* The Close Button */
+.modal-content h2 {
+    margin-bottom: 18px;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+}
+
+.modal-content form {
+    display: grid;
+    gap: 14px;
+}
+
 .close {
-  color: #aaa;
-  float: right;
-  font-size: 28px;
-  font-weight: bold;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
 }
 
-.close:hover,
-.close:focus {
-  color: black;
-  text-decoration: none;
-  cursor: pointer;
+.close:hover {
+    border-color: var(--border-strong);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
 }
 
-/* Form styling */
-.modal-content form label {
-  display: block;
-  margin-bottom: 5px;
+.modal-content .submit-button,
+.modal-content .btn-danger {
+    width: 100%;
+    margin-top: 8px;
 }
 
-.modal-content form input[type="text"] {
-  width: 100%;
-  padding: 8px;
-  margin-bottom: 10px;
-  box-sizing: border-box;
-}
-
-.modal-content form button {
-  width: 100%;
-  padding: 10px;
-  background-color: #28a745;
-  color: white;
-  border: none;
-  cursor: pointer;
-}
-
-.modal-content form button:hover {
-  background-color: #218838;
+.modal-actions {
+    margin-top: 20px;
 }
