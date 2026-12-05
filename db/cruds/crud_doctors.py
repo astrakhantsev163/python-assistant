@@ -5,6 +5,7 @@ from db.schemas import schema_doctors
 
 
 def create_doctor(db: Session, doctor: schema_doctors.DoctorCreate):
+    """Создаёт доктора и возвращает сохранённую запись."""
     db_doctor = models_doctors.Doctor(
         full_name=doctor.full_name,
         specialization=doctor.specialization,
@@ -18,6 +19,7 @@ def create_doctor(db: Session, doctor: schema_doctors.DoctorCreate):
 
 
 def get_doctors(db: Session, skip: int = 0, limit: int = 100):
+    """Возвращает колонки докторов списками: id, ФИО, специализация, цена, адрес."""
     doctors = db.query(models_doctors.Doctor).offset(skip).limit(limit).all()
     doctors_list = []
     for doctor in doctors:
@@ -39,6 +41,7 @@ def get_doctors(db: Session, skip: int = 0, limit: int = 100):
 
 
 def get_doctor_by_id(db: Session, doctor_id: str):
+    """Возвращает доктора по id или None."""
     return (
         db.query(models_doctors.Doctor)
         .filter(models_doctors.Doctor.id == doctor_id)
@@ -47,6 +50,7 @@ def get_doctor_by_id(db: Session, doctor_id: str):
 
 
 def update_doctor(db: Session, doctor_id: str, doctor: schema_doctors.DoctorCreate):
+    """Обновляет поля доктора и возвращает запись или None, если её нет."""
     db_doctor = (
         db.query(models_doctors.Doctor)
         .filter(models_doctors.Doctor.id == doctor_id)
@@ -63,6 +67,7 @@ def update_doctor(db: Session, doctor_id: str, doctor: schema_doctors.DoctorCrea
 
 
 def delete_doctor(db: Session, doctor_id: str):
+    """Удаляет доктора и возвращает удалённую запись или None."""
     db_doctor = (
         db.query(models_doctors.Doctor)
         .filter(models_doctors.Doctor.id == doctor_id)

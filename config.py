@@ -1,41 +1,46 @@
-import os
 import logging
-from dotenv import load_dotenv
-from enum import Enum, StrEnum
-from pydantic_settings import BaseSettings
+from enum import Enum
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
-
-load_dotenv()
 
 RU_DAYS = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
 
 
 class Settings(BaseSettings):
-    API_KEY: str = os.getenv("API_KEY")
-    FORECAST_URL: str = "http://api.openweathermap.org/data/2.5/forecast"
-    DEFAULT_CITY: str = os.getenv("DEFAULT_CITY")
-    BOT_TOKEN: str = os.getenv("BOT_TOKEN")
-    USD_TOKEN: str = os.getenv("USD_TOKEN")
-    POSTGRES_USER: str = os.getenv("POSTGRES_USER")
-    POSTGRES_PASS: str = os.getenv("POSTGRES_PASS")
-    DB_HOST: str = os.getenv("DB_HOST")
-    DB_NAME: str = os.getenv("DB_NAME")
+    """Настройки из переменных окружения и .env."""
 
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    API_KEY: str | None = None
+    FORECAST_URL: str = "http://api.openweathermap.org/data/2.5/forecast"
+    DEFAULT_CITY: str | None = None
+    BOT_TOKEN: str | None = None
+    USD_TOKEN: str | None = None
+    POSTGRES_USER: str | None = None
+    POSTGRES_PASS: str | None = None
+    DB_HOST: str | None = None
+    DB_NAME: str | None = None
 
 
 settings = Settings()
 
 
-class Postgres(StrEnum):
-    DATABASE_URL = f"postgresql://{settings.POSTGRES_USER}:{settings.POSTGRES_PASS}@{settings.DB_HOST}:5432/{settings.DB_NAME}"
+def build_database_url(settings: Settings, port: int = 5432) -> str:
+    """Собирает URL PostgreSQL с явным драйвером psycopg2."""
+    return (
+        f"postgresql+psycopg2://{settings.POSTGRES_USER}:{settings.POSTGRES_PASS}"
+        f"@{settings.DB_HOST}:{port}/{settings.DB_NAME}"
+    )
 
 
 class City(Enum):
+    """Справочник городов: английское и русское названия."""
+
     moscow = ("Moscow", "Москва")
     saint_petersburg = ("Saint Petersburg", "Санкт-Петербург")
     novosibirsk = ("Novosibirsk", "Новосибирск")
@@ -92,6 +97,8 @@ class City(Enum):
 
 
 class Translations:
+    """Русские подписи для типов погоды OpenWeatherMap."""
+
     weather_translations = {
         "Clear": "Ясно",
         "Clouds": "Облачно",

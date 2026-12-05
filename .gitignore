@@ -8,6 +8,11 @@ venv/
 TODO
 HANDOFF.md
 
+# Инструменты разработки
+.pytest_cache/
+.coverage
+htmlcov/
+
 # Локальное состояние и кэши ИИ-ассистентов
 .aider*
 .continue/

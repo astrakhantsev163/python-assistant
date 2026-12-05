@@ -10,8 +10,8 @@
 
 ## Правила
 
-- `Base`, `engine`, `SessionLocal`, `get_postgres()` — только в `db/postgres.py`.
-- Сессия — одна на запрос через `Depends(get_postgres)`; в CRUD её передают параметром.
+- `Base`, `engine`, `SessionLocal`, `create_session_factory` — только в `db/postgres.py`.
+- Сессия — одна на запрос через `Depends(get_db)` из `dependencies.py`; в CRUD её передают параметром.
 - Модели не импортируют роутеры/шаблоны; CRUD не знает про HTTP.
 - Имена таблиц — во множественном числе (`doctors`), PK — `id` с autoincrement.
 - Запросы — через ORM или параметризованный SQL, без конкатенации строк.

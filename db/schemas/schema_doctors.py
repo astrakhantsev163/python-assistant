@@ -1,7 +1,9 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class DoctorBase(BaseModel):
+    """Общие поля доктора."""
+
     full_name: str
     specialization: str
     price: str
@@ -9,6 +11,8 @@ class DoctorBase(BaseModel):
 
 
 class DoctorCreate(DoctorBase):
+    """Данные для создания или обновления доктора."""
+
     full_name: str
     specialization: str
     price: str
@@ -16,7 +20,8 @@ class DoctorCreate(DoctorBase):
 
 
 class Doctor(DoctorBase):
-    id: str
+    """Доктор с идентификатором."""
 
-    class Config:
-        from_attributes = True
+    id: int
+
+    model_config = ConfigDict(from_attributes=True)

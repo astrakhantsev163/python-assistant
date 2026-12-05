@@ -5,14 +5,15 @@
 URL собирается в `config.py`:
 
 ```
-postgresql://{POSTGRES_USER}:{POSTGRES_PASS}@{DB_HOST}:5432/{DB_NAME}
+postgresql+psycopg2://{POSTGRES_USER}:{POSTGRES_PASS}@{DB_HOST}:5432/{DB_NAME}
 ```
 
 Переменные в `.env` (в git не попадают): `POSTGRES_USER`, `POSTGRES_PASS`,
 `DB_HOST`, `DB_NAME`.
 
-- `db/postgres.py`: `engine = create_engine(...)`, `SessionLocal`, `Base`,
-  зависимость `get_postgres()` (генератор сессии на запрос).
+- `db/postgres.py`: `engine`, `SessionLocal`, `Base`, `create_session_factory()`,
+  `build_database_url()` (URL формируется в `config.py`).
+- FastAPI-зависимость `get_db()` — в `dependencies.py`: сессия из `app.state`.
 - Подключение ленивое: приложение стартует без БД, но запросы к данным упадут.
 
 ## Схема
@@ -35,14 +36,14 @@ postgresql://{POSTGRES_USER}:{POSTGRES_PASS}@{DB_HOST}:5432/{DB_NAME}
 
 ## Создание таблиц
 
-Сейчас `routers/doctors.py` на импорте делает
-`models_doctors.Base.metadata.create_all(bind=engine)` — таблица создаётся при
+`main.py` в `lifespan` вызывает
+`models_doctors.Base.metadata.create_all(bind=engine)` — таблицы создаются при
 старте приложения.
 
 Это временное решение. При расширении схемы:
 
 - не добавлять новые `create_all` в каждый роутер;
-- перейти на миграции (Alembic) и создание схемы на startup (`lifespan`), а не на импорте;
+- перейти на миграции (Alembic) вместо `create_all`;
 - существующие данные не терять: миграции должны быть идемпотентными.
 
 ## PostgreSQL 15+ и права
@@ -82,5 +83,5 @@ psql -U admin -h localhost -d personal_assistant -c '\d doctors'
 
 - Только SQLAlchemy ORM/параметризованные запросы; без конкатенации SQL.
 - Бизнес-логику и HTTP/шаблоны в `db/` не класть.
-- Сессию брать через `Depends(get_postgres)`, закрытие — в зависимости.
+- Сессию брать через `Depends(get_db)`, закрытие — в зависимости.
 - Секреты — только в `.env`; в коде и документации — без паролей.

@@ -1,24 +1,18 @@
-from pathlib import Path
-
 from fastapi import APIRouter, Depends, Form, Request
 from sqlalchemy.orm import Session
-from starlette.templating import Jinja2Templates
 
 from db.cruds import crud_doctors
-from db.models import models_doctors
-from db.postgres import engine, get_postgres
 from db.schemas import schema_doctors
+from dependencies import get_db
 from utils.decorators import render_doctors
 
-templates_path = Path(__file__).parent / "../templates"
-templates = Jinja2Templates(directory=templates_path.resolve())
 router = APIRouter(prefix="/doctors", tags=["doctors"])
-models_doctors.Base.metadata.create_all(bind=engine)
 
 
 @router.get("/")
 @render_doctors("doctors.html")
-async def get_doctors(request: Request):
+async def get_doctors(request: Request, db: Session = Depends(get_db)):
+    """Страница со списком докторов."""
     return {"request": request}
 
 
@@ -30,8 +24,9 @@ async def add_doctor(
     specialization: str = Form(...),
     price: str = Form(...),
     address: str = Form(...),
-    db: Session = Depends(get_postgres),
+    db: Session = Depends(get_db),
 ):
+    """Добавляет доктора из данных формы."""
     doctor = schema_doctors.DoctorCreate(
         full_name=full_name, specialization=specialization, price=price, address=address
     )
@@ -43,8 +38,9 @@ async def add_doctor(
 @render_doctors("doctors.html")
 async def delete_doctor(
     request: Request,
-    db: Session = Depends(get_postgres),
+    db: Session = Depends(get_db),
     doctor_id: str = Form(...),
 ):
+    """Удаляет доктора по id из формы."""
     crud_doctors.delete_doctor(db=db, doctor_id=doctor_id)
     return {"request": request}

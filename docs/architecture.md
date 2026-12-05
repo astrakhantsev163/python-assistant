@@ -3,11 +3,11 @@
 ## Обзор
 
 Монолит на FastAPI с серверным рендерингом Jinja2. HTTP-страницы и Telegram-бот
-работают в одном процессе: бот запускается отдельным daemon-потоком на startup.
+работают в одном процессе: бот запускается отдельным daemon-потоком в `lifespan`.
 База — PostgreSQL через SQLAlchemy (синхронный psycopg2).
 
 ```
-Браузер ──> uvicorn/FastAPI ──> route ──> декоратор контекста ──> Jinja2 ──> HTML
+Браузер ──> uvicorn/FastAPI ──> route/Depends ──> декоратор рендера ──> Jinja2 ──> HTML
                                    └────> SQLAlchemy ──> PostgreSQL
 
 Telegram ──> telebot polling (поток) ──> helpers (погода/курсы) ──> ответ
@@ -17,10 +17,11 @@ Telegram ──> telebot polling (поток) ──> helpers (погода/ку
 
 | Путь | Ответственность |
 |---|---|
-| `main.py` | FastAPI, монтирование `/static`, маршруты главной и погоды, поток бота, uvicorn |
-| `config.py` | `Settings` из `.env`, `Postgres.DATABASE_URL`, `City` (RU/EN), `Translations` |
-| `routers/doctors.py` | Маршруты `/doctors`; `create_all` при импорте |
-| `db/postgres.py` | `engine`, `SessionLocal`, `Base`, `get_postgres()` |
+| `main.py` | `create_app()`, `lifespan` (БД и бот), монтирование `/static`, маршруты главной и погоды, uvicorn |
+| `dependencies.py` | FastAPI-зависимости: `get_db`, `get_news`, `get_weather_factory` |
+| `config.py` | `Settings` из `.env`, `build_database_url()`, `City` (RU/EN), `Translations` |
+| `routers/doctors.py` | Маршруты `/doctors` |
+| `db/postgres.py` | `engine`, `SessionLocal`, `Base`, `create_session_factory()` |
 | `db/models/` | SQLAlchemy-модели |
 | `db/schemas/` | Pydantic-схемы |
 | `db/cruds/` | Запросы к БД |
@@ -31,6 +32,7 @@ Telegram ──> telebot polling (поток) ──> helpers (погода/ку
 | `utils/decorators.py` | `render_main_template`, `render_doctors` — общий контекст + Jinja2 |
 | `templates/` | Jinja2-страницы |
 | `static/` | CSS, JS, favicon |
+| `tests/` | pytest: конфиг, CRUD, helpers, страницы, lifespan |
 
 ## Маршруты
 
@@ -45,23 +47,36 @@ Telegram ──> telebot polling (поток) ──> helpers (погода/ку
 ## Поток запроса к странице
 
 1. Маршрут в `main.py` или `routers/*.py` принимает `Request`.
-2. Обёртка из `utils/decorators.py`:
-   - `render_main_template` — курсы валют, дата, `city_choices`, `selected_city`;
-   - `render_doctors` — читает докторов через CRUD и добавляет `doctors`.
-3. Функция маршрута возвращает **dict** с данными контекста.
-4. Декоратор рендерит Jinja2-шаблон и возвращает `TemplateResponse`.
+2. Зависимости приходят через `Depends`:
+   - `get_db` — сессия SQLAlchemy на запрос;
+   - `get_news` — сервис курсов, `get_weather_factory` — фабрика `Weather`.
+3. Роут получает курсы (`get_currency_values`) и погоду, возвращает **dict**.
+4. Обёртка из `utils/decorators.py` только собирает общий контекст и рендерит:
+   - `render_main_template` — дата, `city_choices`, `selected_city`, cookie из `cookies`;
+   - `render_doctors` — читает докторов через CRUD, используя `db` из `Depends`.
+5. Декоратор возвращает `TemplateResponse`.
 
 Требования декораторов: `request` обязателен в аргументах, возвращаемое значение —
-dict. Каталог шаблонов относительный (`templates`), поэтому запуск только из корня
-проекта.
+dict; `render_doctors` дополнительно требует `db`. Каталог шаблонов задан абсолютным
+путём; `.env` читается из текущей папки.
+
+## Композиция и DI
+
+- `create_app(bot=..., db_engine=..., weather_factory=..., news_factory=...)` —
+  единая точка сборки; значения складываются в `app.state`.
+- `dependencies.py` читает зависимости из `request.app.state`, поэтому в тестах
+  достаточно передать фейки в `create_app()`, без monkeypatch глобалов.
+- `main.app = create_app()` — приложение для uvicorn; в тестах создаётся свой экземпляр.
+- `Weather`/`News` принимают `http_client`; `TelegramBot` — `bot`, `news`,
+  `weather_factory`. Без `BOT_TOKEN` Telegram-бот отключается, приложение работает.
 
 ## Startup / shutdown
 
-- `@app.on_event("startup")` — старт потока `TelegramBot.run_bot()`.
-- `@app.on_event("shutdown")` — `stop_bot()`.
-- Импорт `routers.doctors` в `main.py` выполняет `create_all`; при старте таблица
-  `doctors` уже существует.
-- `on_event` устарел; при расширении стоит перейти на `lifespan`.
+- `lifespan` в `main.py` — `create_all` для таблиц, старт потока
+  `TelegramBot.run_bot()` и `stop_bot()` при завершении.
+- Движок и бот берутся из `app.state`; в тестах подставляются свои.
+- Таблица `doctors` создаётся при старте приложения.
+- `lifespan` пришёл на замену устаревшим `on_event`/`on_startup` из Starlette 1.x.
 
 ## Внешние интеграции
 
@@ -75,5 +90,6 @@ dict. Каталог шаблонов относительный (`templates`), 
 
 - Новый раздел сайта: `routers/<feature>.py` + шаблон + `app.include_router`.
 - Новая сущность БД: `db/models`, `db/schemas`, `db/cruds` + миграция (см. `database.md`).
-- Новый внешний сервис: `helpers/<name>.py`, настройки — в `Settings` через `.env`.
+- Новый внешний сервис: `helpers/<name>.py`, `http_client` параметром, настройки — в `Settings`.
 - Новая команда бота: `register_handlers()` в `telegram_bot.py` (не создавать второй `TeleBot`).
+- Новая зависимость: параметр `create_app()` + `app.state` + функция в `dependencies.py`.
