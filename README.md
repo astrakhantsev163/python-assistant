@@ -64,7 +64,7 @@ psql -U postgres -c "CREATE DATABASE personal_assistant OWNER admin;"
 `CREATE` у PUBLIC, иначе создание таблицы `doctors` упадёт. Альтернатива —
 `GRANT ALL ON SCHEMA public TO admin;` в самой БД.
 
-Таблицы создаются автоматически при старте (`create_all` в `routers/doctors.py`).
+Таблицы создаются автоматически при старте (`create_all` в `lifespan` в `main.py`).
 
 ### Запуск
 
@@ -74,13 +74,23 @@ psql -U postgres -c "CREATE DATABASE personal_assistant OWNER admin;"
 
 - Веб: <http://localhost:8000/>
 - uvicorn с autoreload, Telegram-бот стартует в фоновом потоке.
-- Запускать из корня проекта: пути к шаблонам относительные.
+- Запускать из корня проекта: `.env` читается из текущей папки.
 
 ### Docker (опционально)
 
 В репозитории есть `docker-compose/deploy.yml` (app + `postgres:14`).
 Основной локальный сценарий — venv + установленный PostgreSQL; Docker локально
 не проверялся.
+
+### Тесты
+
+```powershell
+pip install -r requirements-dev.txt
+pytest
+```
+
+Тесты используют pytest и `TestClient`, тестовую SQLite в памяти и заглушки
+внешних API; рабочая PostgreSQL и Telegram-бот не нужны. CI — GitHub Actions.
 
 ## Маршруты
 
@@ -102,7 +112,7 @@ psql -U postgres -c "CREATE DATABASE personal_assistant OWNER admin;"
 ## Структура проекта
 
 ```
-main.py              # FastAPI, маршруты главной и погоды, запуск бота
+main.py              # FastAPI, lifespan (БД и бот), маршруты главной и погоды
 config.py            # настройки из .env, справочник городов, переводы
 routers/             # HTTP-маршруты по фичам (doctors)
 db/                  # SQLAlchemy: модели, схемы, CRUD
@@ -110,6 +120,7 @@ helpers/             # погода и курсы валют
 telegram_bot/        # Telegram-бот
 templates/           # Jinja2-страницы
 static/              # CSS и JS
+tests/               # pytest: конфиг, CRUD, страницы, lifespan
 docs/                # архитектура, UI-гайд, БД, разработка
 ```
 
@@ -124,5 +135,4 @@ docs/                # архитектура, UI-гайд, БД, разрабо
 ## Известные ограничения
 
 - Пустой `USD_TOKEN` → «Нет данных» вместо курсов.
-- `@app.on_event("startup"/"shutdown")` устарел, планируется переход на `lifespan`.
-- `Dockerfile` собран на Python 3.11, локальная среда — 3.14.
+- Docker-образ не проверялся локально (Docker не установлен).

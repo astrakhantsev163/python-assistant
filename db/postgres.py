@@ -1,19 +1,16 @@
 from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import declarative_base, sessionmaker
 
-from config import Postgres
+from config import build_database_url, settings
 
-engine = create_engine(Postgres.DATABASE_URL)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
+engine = create_engine(build_database_url(settings))
 Base = declarative_base()
 
 
-# Функция для получения сессии БД
-def get_postgres():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+def create_session_factory(bind: Engine):
+    """Возвращает фабрику сессий для указанного движка."""
+    return sessionmaker(autocommit=False, autoflush=False, bind=bind)
+
+
+SessionLocal = create_session_factory(engine)

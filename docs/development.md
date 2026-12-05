@@ -18,7 +18,7 @@ cd D:\Artyom\coding\python-assistant
 
 - uvicorn с `reload=True`, слушает `0.0.0.0:8000`.
 - Telegram-бот стартует в daemon-потоке вместе с приложением.
-- Запускать **из корня проекта**: пути к шаблонам в `utils/decorators.py` относительные.
+- Запускать **из корня проекта**: `.env` читается из текущей папки.
 
 ## Проверки
 
@@ -33,6 +33,21 @@ cd D:\Artyom\coding\python-assistant
 
 UI-изменения дополнительно проверять в браузере: консоль без ошибок,
 ширины ~800px и ~1440px, модалки, формы.
+
+## Тесты
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest
+```
+
+- `pytest` + `TestClient`, тесты в `tests/`.
+- БД — SQLite в памяти; приложение собирается через `create_app(db_engine=...)`.
+- Внешние API и Telegram заменяются фейками через `create_app(weather_factory=...,
+  news_factory=..., bot=...)`; сеть и рабочая PostgreSQL не нужны.
+- CI — `.github/workflows/tests.yml`, Python 3.14.
+- `requirements.txt` — прод-зависимости (полный freeze); `requirements-dev.txt` —
+  `-r requirements.txt` + pytest/httpx2.
 
 ## Git
 
@@ -52,12 +67,12 @@ UI-изменения дополнительно проверять в брау�
 ## Известные проблемы и долги
 
 - `USD_TOKEN` пуст → курсы не показываются (обрабатывается через `try/except`).
-- `@app.on_event("startup"/"shutdown")` устарел — перейти на `lifespan`.
 - `crud_doctors.get_doctors()` печатает каждый словарь доктора в stdout (отладка).
-- `telegram==0.0.1` в `requirements.txt` — лишний рядом с `pyTelegramBotAPI`; используется `telebot`.
-- `Dockerfile` на Python 3.11, локальный venv — 3.14.
-- `create_all` на импорте роутера — заменить миграциями при росте схемы.
+- `create_all` вызывается в `lifespan` при старте — заменить миграциями при росте схемы.
 - HTTP-запросы в `helpers/` без явных timeout — добавить при доработке.
+- Зависимости зафиксированы полным `pip freeze`: FastAPI 0.165 (Starlette 1.10),
+  SQLAlchemy 2.1, Python 3.14. В URL PostgreSQL драйвер указан явно
+  (`postgresql+psycopg2`), иначе SQLAlchemy 2.1 использует `psycopg` v3.
 
 ## Docker
 

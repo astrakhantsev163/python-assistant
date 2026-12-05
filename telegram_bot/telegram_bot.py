@@ -9,16 +9,31 @@ from helpers.weather import Weather
 
 
 class TelegramBot:
-    def __init__(self):
-        self.bot = telebot.TeleBot(settings.BOT_TOKEN)
+    """Telegram-бот «Личный ассистент» на pyTelegramBotAPI."""
+
+    def __init__(self, bot=None, news=None, weather_factory=Weather):
+        """Принимает готового бота и сервисы; без BOT_TOKEN бот отключается."""
+        self.bot = bot if bot is not None else self._create_bot()
         logging.basicConfig(level=logging.INFO)
         self.logger = logging.getLogger(__name__)
-        self.logger.info("Телеграм бот запущен")
-        self.register_handlers()
-        self.news = News()
+        self.news = news or News()
+        self.weather_factory = weather_factory
+        if self.bot is not None:
+            self.register_handlers()
+            self.logger.info("Телеграм бот запущен")
+        else:
+            self.logger.warning("BOT_TOKEN не задан — Telegram-бот отключён")
+
+    @staticmethod
+    def _create_bot():
+        """Создаёт TeleBot по BOT_TOKEN или возвращает None."""
+        if not settings.BOT_TOKEN:
+            return None
+        return telebot.TeleBot(settings.BOT_TOKEN)
 
     @staticmethod
     def create_main_markup():
+        """Клавиатура главного меню."""
         markup = telebot.types.ReplyKeyboardMarkup(resize_keyboard=True)
         markup.add(telebot.types.KeyboardButton("Показать погоду"))
         markup.add(telebot.types.KeyboardButton("Получить новости"))
@@ -26,6 +41,7 @@ class TelegramBot:
 
     @staticmethod
     def create_city_markup():
+        """Клавиатура выбора города."""
         markup = telebot.types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
         city_buttons = [
             telebot.types.KeyboardButton(city) for city in City.choices_ru()
@@ -35,13 +51,16 @@ class TelegramBot:
 
     @staticmethod
     def create_back_to_main_markup():
+        """Кнопка возврата в главное меню."""
         markup = telebot.types.ReplyKeyboardMarkup(resize_keyboard=True)
         markup.add(telebot.types.KeyboardButton("Главная страница"))
         return markup
 
     def register_handlers(self):
+        """Регистрирует хэндлеры команд и кнопок."""
         @self.bot.message_handler(commands=["start"])
         def send_welcome(message):
+            """Приветствие по команде /start."""
             user_name = message.from_user.first_name
             self.logger.info(f"Боту дали команду /start - {user_name}")
             markup = self.create_main_markup()
@@ -57,6 +76,7 @@ class TelegramBot:
             func=lambda message: message.text == "Показать погоду"
         )
         def choose_city(message):
+            """Показывает клавиатуру выбора города."""
             self.logger.info("Бота попросили показать погоду")
             markup = self.create_city_markup()
             self.bot.send_message(
@@ -67,10 +87,11 @@ class TelegramBot:
             func=lambda message: message.text in City.choices_ru()
         )
         def get_weather(message):
+            """Отправляет прогноз для выбранного города."""
             city = message.text.strip()
             try:
                 city_en = City.get_en_name_by_ru(city)
-                weather = Weather(city_en)
+                weather = self.weather_factory(city_en)
                 (
                     day_of_week,
                     time,
@@ -105,6 +126,7 @@ class TelegramBot:
             func=lambda message: message.text == "Главная страница"
         )
         def back_to_main(message):
+            """Возвращает в главное меню."""
             self.logger.info("Бота попросили вернуться на главную")
             send_welcome(message)
 
@@ -121,20 +143,31 @@ class TelegramBot:
             func=lambda message: message.text == "Получить новости"
         )
         def send_news(message):
+            """Отправляет курсы USD/EUR."""
             user_name = message.from_user.first_name
             self.logger.info(f"У бота запросили новости - {user_name}")
-            exchange_rate = self.news.get_currency_rates(["USD", "EUR"])
-            message_with_news = (
-                f"Курс доллара -> {round(float(exchange_rate['USD']), 2)} рублей.\n"
-                f"Курс евро -> {round(float(exchange_rate['EUR']), 2)} рублей.\n"
-            )
-            markup = self.create_back_to_main_markup()
-            self.bot.send_message(
-                message.chat.id, message_with_news, reply_markup=markup
-            )
+            try:
+                exchange_rate = self.news.get_currency_rates(["USD", "EUR"])
+                message_with_news = (
+                    f"Курс доллара -> {round(float(exchange_rate['USD']), 2)} рублей.\n"
+                    f"Курс евро -> {round(float(exchange_rate['EUR']), 2)} рублей.\n"
+                )
+                self.bot.send_message(message.chat.id, message_with_news)
+            except Exception as e:
+                self.bot.send_message(
+                    message.chat.id,
+                    "Не удалось получить курсы валют. Попробуйте позже.",
+                )
+                self.logger.error(f"Бот не смог отправить курсы валют: {e}")
+            finally:
+                markup = self.create_back_to_main_markup()
+                self.bot.send_message(
+                    message.chat.id, "Можно вернуться на главную", reply_markup=markup
+                )
 
         @self.bot.message_handler(commands=["stop"])
         def send_bye_message(message):
+            """Прощается по /stop и убирает клавиатуру."""
             user_name = message.from_user.first_name
             self.logger.info(f"Боту дали команду /stop - {user_name}")
             welcome_message = (
@@ -147,7 +180,11 @@ class TelegramBot:
             )
 
     def run_bot(self):
-        self.bot.polling(none_stop=True)
+        """Запускает polling, если бот создан."""
+        if self.bot is not None:
+            self.bot.polling(none_stop=True)
 
     def stop_bot(self):
-        self.bot.stop_bot()
+        """Останавливает бота, если он создан."""
+        if self.bot is not None:
+            self.bot.stop_bot()

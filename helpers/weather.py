@@ -11,19 +11,22 @@ logger = logging.getLogger(__name__)
 
 
 class Weather:
-    def __init__(self, city):
+    """Прогноз OpenWeatherMap: 7 точек по 3 часа (21 час)."""
+
+    def __init__(self, city, http_client=requests):
         self.city = city
+        self.http = http_client
         self.forecast_url = (
             f"{settings.FORECAST_URL}?q={city}&appid={settings.API_KEY}&units=metric"
         )
 
     @lru_cache(maxsize=10)
     def get_weather_for_21_hours(self) -> tuple:
+        """Возвращает день недели, время, температуру и тип погоды по точкам.
+
+        :return: кортеж из четырёх списков.
         """
-        Получает погоду за 21 час
-        :return: Кортеж с днем недели, временем, температурой, типом погоды
-        """
-        response = requests.get(f"{self.forecast_url}&cnt=7")
+        response = self.http.get(f"{self.forecast_url}&cnt=7")
         data = response.json()
         weather = {"day_of_week": [], "time": [], "temperature": [], "weather_type": []}
         day_of_week_list = weather["day_of_week"]

@@ -10,7 +10,7 @@ cd D:\Artyom\coding\python-assistant
 .\.venv\Scripts\python.exe main.py      # http://localhost:8000/
 ```
 
-- Запускать из корня: пути к шаблонам относительные.
+- Запускать из корня: `.env` читается из текущей папки.
 - PostgreSQL 17: служба `postgresql-x64-17`, БД `personal_assistant`.
 - Логины/пароли — только в `.env` (в git не попадают).
 
@@ -37,9 +37,44 @@ cd D:\Artyom\coding\python-assistant
 | `helpers/` | [AGENTS.md](helpers/AGENTS.md) | внешние API (погода, курсы) |
 | `telegram_bot/` | [AGENTS.md](telegram_bot/AGENTS.md) | Telegram-бот |
 
-Остальные модули: `main.py` (приложение и маршруты главной), `config.py`
-(настройки, `City`, переводы), `utils/decorators.py` (контекст и рендер),
-`docker-compose/`, `Dockerfile`. Подробная карта — в `docs/architecture.md`.
+Остальные модули: `main.py` (фабрика приложения и маршруты главной), `dependencies.py`
+(FastAPI-зависимости), `config.py` (настройки, `City`, переводы),
+`utils/decorators.py` (рендер), `docker-compose/`, `Dockerfile`.
+Подробная карта — в `docs/architecture.md`.
+
+## Принципы кода
+
+- **SOLID.** Один модуль/класс — одна ответственность; зависимости приходят через
+  параметры и `Depends`, а не создаются скрыто внутри функции. Расширяем поведение
+  новыми зависимостями/функциями, а не правками во всех вызовах.
+- **Тестируемость.** Composition root — `create_app()` в `main.py`; БД, бот и внешние
+  сервисы внедряются через `app.state`/`dependencies.py`. `Weather`/`News` принимают
+  `http_client`, `TelegramBot` — `bot`, `news`, `weather_factory`. Новые зависимости
+  добавлять параметром с дефолтом, чтобы их можно было заменить фейком в тестах.
+- **Сначала просто.** Начинать с самого простого решения без лишних слоёв. Если
+  требование нельзя решить просто и однозначно — остановиться, объяснить варианты
+  и спросить пользователя, а не достраивать абстракции самостоятельно.
+
+## Тесты
+
+Тесты — `pytest` + `TestClient` в `tests/`; тестовая БД — SQLite в памяти.
+Приложение собирается через `create_app(...)` с фейками (`bot`, `db_engine`,
+`weather_factory`, `news_factory`), внешние API и Telegram не вызываются.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest
+```
+
+Правила:
+
+- Новая функция/фикс поведения — новый или обновлённый тест в `tests/`.
+- Тесты не ходят в сеть, не используют рабочую PostgreSQL и не запускают Telegram-бота.
+- Зависимости подменяются параметрами `create_app()`/конструкторов, а не
+  monkeypatch-ем глобальных вызовов. Общие фейки и фикстуры — в `tests/conftest.py`.
+- `requirements.txt` — прод-зависимости (полный freeze); `requirements-dev.txt` —
+  `-r requirements.txt` + pytest/httpx2. Dev-пакеты в `requirements.txt` не добавлять.
+- CI — `.github/workflows/tests.yml` (push в `master` и pull request).
 
 ## Главные правила
 

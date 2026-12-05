@@ -1,5 +1,5 @@
 # Шаг 1: Используем официальный образ Python как базовый
-FROM python:3.11-slim
+FROM python:3.14-slim
 
 # Шаг 2: Устанавливаем необходимые зависимости
 RUN apt-get update && apt-get install -y --no-install-recommends \
