@@ -1,6 +1,23 @@
 venv/
+.venv/
 .env
 .idea
 **/__pycache__/
 .DS_Store
 .pre-commit-config.yaml
+TODO
+HANDOFF.md
+
+# Локальное состояние и кэши ИИ-ассистентов
+.aider*
+.continue/
+.specstory/
+.windsurf/
+.codeium/
+.claude/settings.local.json
+
+# Временные файлы от автоматических правок
+*.orig
+*.rej
+*.bak
+*.tmp

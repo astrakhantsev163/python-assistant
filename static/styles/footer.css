@@ -1,10 +1,9 @@
-/* Стили для footer */
 footer {
-    background: #333; /* Темный фон */
-    color: white;
+    padding: 24px 0;
+    border-top: 1px solid var(--border);
+    background: rgba(7, 11, 22, 0.6);
+    backdrop-filter: blur(12px);
+    font-size: 0.9rem;
+    color: var(--muted);
     text-align: center;
-    padding: 10px 0; /* Отступы */
-    border-top: 1px solid #444; /* Разделительная линия */
-    margin-top: auto; /* Отступ между main и footer */
-    flex-shrink: 0; /* Запрещаем сжимать footer */
 }
