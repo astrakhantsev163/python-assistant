@@ -30,6 +30,27 @@ def test_get_items_keeps_insertion_order(session):
     assert [i.name for i in crud_purchases.get_items(session)] == ["Масло", "Мука"]
 
 
+def test_get_low_items_returns_only_levels_below_two_sorted_by_level(session):
+    full = crud_purchases.create_item(session, make_data("Полная"))
+    one = crud_purchases.create_item(session, make_data("Один"))
+    zero = crud_purchases.create_item(session, make_data("Пусто"))
+    two = crud_purchases.create_item(session, make_data("Два"))
+    crud_purchases.set_charge_level(session, one.id, 1)
+    crud_purchases.set_charge_level(session, zero.id, 0)
+    crud_purchases.set_charge_level(session, two.id, 2)
+
+    low = crud_purchases.get_low_items(session)
+
+    assert [i.id for i in low] == [zero.id, one.id]
+    assert full.id not in [i.id for i in low]
+
+
+def test_get_low_items_is_empty_when_stock_is_enough(session):
+    crud_purchases.create_item(session, make_data("Соль"))
+
+    assert crud_purchases.get_low_items(session) == []
+
+
 def test_set_charge_level_updates_item(session):
     item = crud_purchases.create_item(session, make_data())
 

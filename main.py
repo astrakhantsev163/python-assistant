@@ -6,12 +6,14 @@ from threading import Thread
 import uvicorn
 from fastapi import APIRouter, Depends, FastAPI, Request
 from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session
 from starlette.staticfiles import StaticFiles
 
 from config import logger
+from db.cruds import crud_purchases
 from db.models import models_doctors, models_purchases
 from db.postgres import create_session_factory, engine
-from dependencies import get_header_data
+from dependencies import get_db, get_header_data
 from helpers.news import News
 from helpers.weather import Weather
 from routers import doctors, purchase
@@ -33,9 +35,13 @@ async def health():
 
 @router.get("/")
 @render_main_template("index.html")
-async def get_main_page(request: Request, header: dict = Depends(get_header_data)):
-    """Главная страница-заглушка; погода и курсы выводятся в шапке."""
-    return {}
+async def get_main_page(
+    request: Request,
+    db: Session = Depends(get_db),
+    header: dict = Depends(get_header_data),
+):
+    """Главная: позиции закупки, которых на исходе; погода и курсы — в шапке."""
+    return {"low_items": crud_purchases.get_low_items(db)}
 
 
 @asynccontextmanager

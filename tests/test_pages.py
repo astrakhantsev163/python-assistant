@@ -1,7 +1,9 @@
 import re
+from datetime import date
 
-from db.cruds import crud_doctors
+from db.cruds import crud_doctors, crud_purchases
 from db.schemas.schema_doctors import DoctorCreate
+from db.schemas.schema_purchases import PurchaseItemData
 
 
 def make_payload(full_name="Иванов Иван"):
@@ -13,14 +15,37 @@ def make_payload(full_name="Иванов Иван"):
     }
 
 
+def make_purchase(name):
+    return PurchaseItemData(name=name, last_purchase_date=date(2026, 12, 1))
+
+
 def test_index_page_shows_header_weather_and_rates(client):
     response = client.get("/")
 
     assert response.status_code == 200
-    assert "Заглушка" in response.text
     assert "Санкт-Петербург" in response.text
     assert "Ясно" in response.text
     assert "90.0" in response.text
+
+
+def test_index_page_shows_empty_low_stock_message(client):
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "Всего хватает. Закупка не требуется" in response.text
+
+
+def test_index_page_lists_items_running_low(client, session):
+    crud_purchases.create_item(session, make_purchase("Мука"))
+    low = crud_purchases.create_item(session, make_purchase("Соль"))
+    crud_purchases.set_charge_level(session, low.id, 1)
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "Соль" in response.text
+    assert "Мука" not in response.text
+    assert "Всего хватает" not in response.text
 
 
 def test_purchase_page_shows_title_and_active_menu_item(client):

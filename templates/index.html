@@ -27,7 +27,26 @@
             <div class="container">
                 <section class="hero">
                     <h1>Главная</h1>
-                    <p class="muted">Заглушка: содержимое появится позже.</p>
+                    <p class="muted">Доктора и закупки в одном месте.</p>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-head">
+                        <h2>На исходе</h2>
+                        <span class="badge">{{ low_items|length }}</span>
+                    </div>
+                    {% if low_items %}
+                    <ul class="low-list">
+                        {% for item in low_items %}
+                        <li>
+                            <span>{{ item.name }}</span>
+                            <span class="muted">{{ item.charge_level }} из 5</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="muted">Всего хватает. Закупка не требуется</p>
+                    {% endif %}
                 </section>
             </div>
         </main>

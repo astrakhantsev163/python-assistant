@@ -4,6 +4,7 @@ from db.models import models_purchases
 from db.schemas import schema_purchases
 
 DEFAULT_CHARGE_LEVEL = schema_purchases.CHARGE_SEGMENTS
+LOW_CHARGE_LEVEL = 1
 
 
 def create_item(db: Session, data: schema_purchases.PurchaseItemData):
@@ -24,6 +25,19 @@ def get_items(db: Session):
     return (
         db.query(models_purchases.PurchaseItem)
         .order_by(models_purchases.PurchaseItem.id)
+        .all()
+    )
+
+
+def get_low_items(db: Session, max_level: int = LOW_CHARGE_LEVEL):
+    """Возвращает позиции с уровнем заряда не выше max_level: сначала самые низкие."""
+    return (
+        db.query(models_purchases.PurchaseItem)
+        .filter(models_purchases.PurchaseItem.charge_level <= max_level)
+        .order_by(
+            models_purchases.PurchaseItem.charge_level,
+            models_purchases.PurchaseItem.id,
+        )
         .all()
     )
 

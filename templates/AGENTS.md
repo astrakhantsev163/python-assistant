@@ -20,7 +20,7 @@
 - Пути к статике — абсолютные: `/static/...` (иначе ломаются на `/doctors/`).
 - Контекст приходит из `utils/decorators.py`; функция роутера обязана вернуть dict.
   Все страницы получают `header` (город, погода за текущий час, прогноз, курсы, список городов)
-  через `Depends(get_header_data)`; главная передаёт пустой dict; доктора — `doctors`
+  через `Depends(get_header_data)`; главная передаёт `low_items` (через `Depends(get_db)`); доктора — `doctors`
   (кортеж списков для `zip`).
 - Форматирование времени: `{{ time.strftime('%H:%M') }}`.
 - Модалки — в конце `<body>`, не внутри `.weather-card` (там `backdrop-filter`/`transform`).

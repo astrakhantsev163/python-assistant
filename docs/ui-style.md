@@ -36,7 +36,7 @@
 |---|---|
 | `base.css` | токены, reset, фон, типографика, `.container`, `.muted`, `overflow-x: clip` |
 | `header.css` | `.site-header`, шапка, бренд, виджет погоды `.header-widget`, сетка `.layout`, сайдбар `.sidebar` |
-| `main.css` | `main`, `.hero`, `.dashboard`, `.panel`, формы, сетки/адаптив 1000px |
+| `main.css` | `main`, `.hero`, `.panel`, `.stats`, формы, сетки/адаптив 1000px |
 | `footer.css` | футер |
 | `buttons.css` | `.submit-button`, `.btn`, `.btn-danger` |
 | `weather_cards.css` | `.weather-grid`, `.weather-card`, карточки погоды и докторов |
@@ -78,13 +78,13 @@
 | `.sidebar` / `.menu` / `.menu a` | навигация | боковой столбец слева; пункт — маркер-квадрат и подпись; активный — `.is-active` (`--glass-strong`, жирный) |
 | `.menu-toggle` / `.menu-icon` | мобильная навигация | чекбокс-хак на уровне `body`, бургер в шапке, ≤820px |
 | `.hero` / `.hero-row` | верх страницы | заголовок + подзаголовок; `-row` добавляет блок справа |
-| `.dashboard` | главная | сетка 2 колонки для панелей |
 | `.panel` / `.panel-head` | главная | панель на `--glass` и её заголовок |
 | `.badge` | панели | маленькая подпись-пилюля |
 | `.stats` / `.stat` / `.stat-label` / `.stat-value` | курсы | сетка показателей |
 | `.field` / `.field-label` | формы | обёртка label + input/select |
 | `.weather-form` | главная | форма выбора города |
 | `.section-head` | главная | заголовок секции + пояснение |
+| `.low-list` | главная | список позиций на исходе: название слева, «N из 5» справа |
 | `.weather-grid` | главная, доктора | `auto-fill`, карточки от 240px |
 | `.weather-card` | обе страницы | карточка на `--glass` |
 | `.weather-card-head` / `.weather-time` | погода | день + время |
@@ -183,7 +183,7 @@
 
 ## Адаптивность
 
-- `max-width: 1000px`: `.dashboard` → 1 колонка, `.weather-form` → в столбец.
+- `max-width: 1000px`: `.weather-form` → в столбец.
 - `max-width: 820px`: мобильная навигация. Сайдбар становится фиксированной панелью слева под шапкой
   (`translateX(-100%)` → `0`), сетка `.layout` — в одну колонку, бургер — три полоски (`span`) в `.menu-icon`.
 - `html { overflow-x: clip }` — страховка от горизонтального скролла.
