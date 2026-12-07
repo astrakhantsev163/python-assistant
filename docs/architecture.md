@@ -44,7 +44,13 @@ Telegram ──> telebot polling (поток) ──> helpers (погода/ку
 | GET | `/health` | Проверка доступности: `{"status": "ok"}` |
 | GET | `/doctors/` | Список докторов |
 | POST | `/doctors/add-doctor` | Форма: `full_name`, `specialization`, `price`, `address` |
+| POST | `/doctors/update-doctor` | Форма: `doctor_id`, `full_name`, `specialization`, `price`, `address` |
 | POST | `/doctors/delete-doctor` | Форма: `doctor_id` |
+| GET | `/purchase/` | Таблица закупок: название, уровень «зарядки» 0–5, дата последней закупки |
+| POST | `/purchase/add-item` | Форма: `name`, `last_purchase_date`; ответ 303 на `/purchase/` |
+| POST | `/purchase/update-item` | Форма: `item_id`, `name`, `last_purchase_date`; 303 |
+| POST | `/purchase/update-charge` | Форма: `item_id`, `charge_level` (0–5); 303 |
+| POST | `/purchase/delete-item` | Форма: `item_id`; 303 |
 
 ## Поток запроса к странице
 

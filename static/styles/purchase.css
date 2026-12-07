@@ -1,0 +1,113 @@
+.purchase-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--glass);
+}
+
+.purchase-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.purchase-table th,
+.purchase-table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.purchase-table th {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.purchase-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.charge-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.charge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+}
+
+.charge::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -5px;
+    width: 3px;
+    height: 8px;
+    border-radius: 0 2px 2px 0;
+    background: var(--border-strong);
+    transform: translateY(-50%);
+}
+
+.charge-segment {
+    width: 12px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background: var(--glass-strong);
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.charge-segment.is-filled {
+    background: var(--text);
+}
+
+.charge-segment.is-low {
+    background: var(--danger);
+}
+
+.charge-value {
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.row-actions {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.row-action {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.row-action + .row-action {
+    margin-left: 8px;
+}
+
+.row-action:hover {
+    border-color: var(--border-strong);
+    background: var(--glass-strong);
+    color: var(--text);
+}
+
+.row-action.is-danger:hover {
+    color: var(--danger);
+}

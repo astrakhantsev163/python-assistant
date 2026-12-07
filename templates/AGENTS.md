@@ -7,8 +7,11 @@
 - `<html lang="ru">`, осмысленный `<title>`;
 - `<head>`: Inter из Google Fonts + CSS **в этом порядке**:
   `base → header → main → footer → buttons → weather_cards → burger_menu`
-  (+ `modal_doctors` и `modal_weather` там, где есть модалки; попап погоды подключается на каждой странице);
-- шапка `.site-header` с бургером и `.menu`; активный пункт — `.is-active`;
+  (+ компонентные стили страницы, например `purchase.css`, затем `modal_doctors` и `modal_weather`
+  там, где есть модалки; попап погоды подключается на каждой странице);
+- `{% with active_page=… %}`: шапка `partials/header.html`, затем `<div class="layout">` с
+  `partials/sidebar.html` (меню `.menu`, активный пункт — `.is-active`) и `<main>`;
+  новый пункт меню добавляется только в `partials/sidebar.html`;
 - `<main><div class="container">…</div></main>`; `<h1>` в `.hero`;
 - футер.
 

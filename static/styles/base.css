@@ -1,20 +1,20 @@
 :root {
-    --bg: #070b16;
-    --glass: rgba(255, 255, 255, 0.055);
-    --glass-strong: rgba(255, 255, 255, 0.09);
-    --border: rgba(255, 255, 255, 0.1);
-    --border-strong: rgba(255, 255, 255, 0.18);
-    --text: #eef2ff;
-    --muted: #98a2c0;
-    --accent: #8b5cf6;
-    --accent-2: #22d3ee;
-    --accent-soft: rgba(139, 92, 246, 0.18);
-    --danger: #fb7185;
-    --radius-lg: 22px;
+    --bg: #0d0f12;
+    --glass: #15181c;
+    --glass-strong: #1e2227;
+    --border: rgba(236, 238, 240, 0.08);
+    --border-strong: rgba(236, 238, 240, 0.16);
+    --text: #eceef0;
+    --muted: #8e959d;
+    --accent: #f2b84b;
+    --on-accent: #17120a;
+    --danger: #e5484d;
+    --scrim: rgba(0, 0, 0, 0.6);
+    --radius-lg: 20px;
     --radius-md: 14px;
     --radius-sm: 10px;
-    --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    --ring: 0 0 0 3px rgba(139, 92, 246, 0.35);
+    --ring: 0 0 0 3px rgba(242, 184, 75, 0.4);
+    --accent-glow: 0 0 14px rgba(242, 184, 75, 0.35);
     --font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
@@ -36,12 +36,7 @@ body {
     font-family: var(--font);
     line-height: 1.5;
     color: var(--text);
-    background:
-        radial-gradient(1100px 600px at 12% -10%, rgba(124, 92, 255, 0.35), transparent 60%),
-        radial-gradient(900px 500px at 95% 0%, rgba(34, 211, 238, 0.18), transparent 55%),
-        radial-gradient(800px 600px at 50% 110%, rgba(236, 72, 153, 0.12), transparent 60%),
-        var(--bg);
-    background-attachment: fixed;
+    background: var(--bg);
     -webkit-font-smoothing: antialiased;
 }
 
@@ -84,6 +79,15 @@ p {
 
 .muted {
     color: var(--muted);
+}
+
+.header-temp,
+.header-rates,
+.stat-value,
+.weather-temp,
+.weather-meta,
+.doctor-meta strong {
+    font-variant-numeric: tabular-nums;
 }
 
 :focus-visible {

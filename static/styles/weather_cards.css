@@ -1,33 +1,21 @@
 .weather-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 20px;
+    gap: 24px;
 }
 
 .weather-card {
     position: relative;
     overflow: hidden;
-    padding: 22px;
+    padding: 24px;
     border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
     background: var(--glass);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
-    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    transition: border-color 0.2s ease;
 }
 
 .weather-card:hover {
-    transform: translateY(-4px);
     border-color: var(--border-strong);
-    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--accent-soft);
-}
-
-.weather-card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 14px;
 }
 
 .weather-card h3 {
@@ -35,39 +23,23 @@
     font-weight: 600;
 }
 
-.weather-time {
-    padding: 0.25rem 0.55rem;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
-    font-size: 0.85rem;
-    color: var(--muted);
-}
-
 .weather-temp {
     font-size: 2rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: -0.03em;
-    background: linear-gradient(135deg, #c4b5fd, #67e8f9);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--text);
 }
 
 .weather-type {
-    margin-top: 6px;
+    margin-top: 4px;
     font-size: 0.95rem;
     color: var(--muted);
 }
 
-.doctor-card {
-    padding-top: 26px;
-}
-
 .doctor-meta {
     display: grid;
-    gap: 10px;
-    margin-top: 14px;
+    gap: 12px;
+    margin-top: 16px;
 }
 
 .doctor-meta p {
@@ -75,7 +47,7 @@
     justify-content: space-between;
     gap: 12px;
     padding-bottom: 8px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--border);
     font-size: 0.95rem;
     color: var(--muted);
 }
@@ -91,7 +63,8 @@
     text-align: right;
 }
 
-.close-btn {
+.close-btn,
+.edit-btn {
     position: absolute;
     top: 12px;
     right: 12px;
@@ -101,7 +74,7 @@
     height: 32px;
     border: 1px solid var(--border);
     border-radius: 50%;
-    background: rgba(10, 16, 32, 0.6);
+    background: var(--bg);
     color: var(--muted);
     font-size: 1.1rem;
     line-height: 1;
@@ -109,8 +82,22 @@
     transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
 }
 
+.edit-btn {
+    right: 52px;
+}
+
+.doctor-card h3 {
+    padding-right: 80px;
+}
+
 .close-btn:hover {
-    border-color: rgba(251, 113, 133, 0.6);
-    background: rgba(251, 113, 133, 0.2);
-    color: #fff;
+    border-color: var(--danger);
+    background: var(--glass-strong);
+    color: var(--text);
+}
+
+.edit-btn:hover {
+    border-color: var(--border-strong);
+    background: var(--glass-strong);
+    color: var(--text);
 }

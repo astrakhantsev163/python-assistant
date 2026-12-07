@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Assistant — Закупка</title>
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles/base.css">
+    <link rel="stylesheet" href="/static/styles/header.css">
+    <link rel="stylesheet" href="/static/styles/main.css">
+    <link rel="stylesheet" href="/static/styles/footer.css">
+    <link rel="stylesheet" href="/static/styles/buttons.css">
+    <link rel="stylesheet" href="/static/styles/weather_cards.css">
+    <link rel="stylesheet" href="/static/styles/burger_menu.css">
+    <link rel="stylesheet" href="/static/styles/purchase.css">
+    <link rel="stylesheet" href="/static/styles/modal_doctors.css">
+    <link rel="stylesheet" href="/static/styles/modal_weather.css">
+</head>
+<body>
+    {% with active_page='purchase' %}
+    {% include "partials/header.html" %}
+    <div class="layout">
+        {% include "partials/sidebar.html" %}
+        <main>
+            <div class="container">
+                <section class="hero hero-row">
+                    <div>
+                        <h1>Закупка</h1>
+                        <p class="muted">Отмечайте, сколько осталось, и когда покупали в последний раз.</p>
+                    </div>
+                    <button type="button" id="add-item" class="submit-button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Добавить позицию</button>
+                </section>
+
+                <div class="purchase-table-wrap">
+                    <table class="purchase-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Название</th>
+                                <th scope="col">Осталось</th>
+                                <th scope="col">Последняя закупка</th>
+                                <th scope="col"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td>
+                                    <form class="charge-form" action="/purchase/update-charge" method="post">
+                                        <input type="hidden" name="item_id" value="{{ item.id }}">
+                                        <div class="charge" role="group" aria-label="Осталось {{ item.charge_level }} из 5">
+                                            {% for segment in range(1, 6) %}
+                                            <button
+                                                type="submit"
+                                                name="charge_level"
+                                                value="{{ segment - 1 if segment == item.charge_level else segment }}"
+                                                class="charge-segment{% if segment <= item.charge_level %} is-filled{% if item.charge_level <= 1 %} is-low{% endif %}{% endif %}"
+                                                aria-label="Уровень {{ segment }}"
+                                            ></button>
+                                            {% endfor %}
+                                        </div>
+                                        <span class="muted charge-value">{{ item.charge_level }} из 5</span>
+                                    </form>
+                                </td>
+                                <td>{{ item.last_purchase_date.strftime('%d.%m.%Y') }}</td>
+                                <td class="row-actions">
+                                    <button
+                                        type="button"
+                                        class="row-action row-edit"
+                                        data-item-id="{{ item.id }}"
+                                        data-item-name="{{ item.name }}"
+                                        data-item-date="{{ item.last_purchase_date.isoformat() }}"
+                                    >Изменить</button>
+                                    <button
+                                        type="button"
+                                        class="row-action row-delete is-danger"
+                                        data-item-id="{{ item.id }}"
+                                        data-item-name="{{ item.name }}"
+                                    >Удалить</button>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="muted">Позиций пока нет.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    {% endwith %}
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Personal Assistant. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <div id="item-modal" class="modal">
+        <div class="modal-content">
+            <button type="button" class="close" aria-label="Закрыть"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            <h2 id="item-modal-title">Новая позиция</h2>
+            <form id="item-form" action="/purchase/add-item" method="post">
+                <input type="hidden" id="item-id" name="item_id" value="">
+                <label class="field" for="item-name">
+                    <span class="field-label">Название *</span>
+                    <input type="text" id="item-name" name="name" placeholder="Соль" maxlength="120" required>
+                </label>
+                <label class="field" for="item-date">
+                    <span class="field-label">Дата последней закупки *</span>
+                    <input type="date" id="item-date" name="last_purchase_date" required>
+                </label>
+                <button type="submit" class="submit-button">Сохранить</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="delete-item-modal" class="modal">
+        <div class="modal-content">
+            <button type="button" class="close" aria-label="Закрыть"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            <h2>Удалить позицию?</h2>
+            <p class="muted" id="delete-item-name"></p>
+            <form class="modal-actions" action="/purchase/delete-item" method="post">
+                <input type="hidden" id="delete-item-id" name="item_id" value="">
+                <button type="submit" class="btn-danger">Удалить</button>
+            </form>
+        </div>
+    </div>
+
+    {% include "partials/weather_modal.html" %}
+
+    <script src="/static/javascript/purchase.js"></script>
+    <script src="/static/javascript/weather_modal.js"></script>
+</body>
+</html>

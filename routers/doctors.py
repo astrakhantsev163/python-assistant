@@ -39,6 +39,26 @@ async def add_doctor(
     return {"request": request}
 
 
+@router.post("/update-doctor")
+@render_doctors("doctors.html")
+async def update_doctor(
+    request: Request,
+    doctor_id: str = Form(...),
+    full_name: str = Form(...),
+    specialization: str = Form(...),
+    price: str = Form(...),
+    address: str = Form(...),
+    db: Session = Depends(get_db),
+    header: dict = Depends(get_header_data),
+):
+    """Обновляет доктора по id из формы."""
+    doctor = schema_doctors.DoctorCreate(
+        full_name=full_name, specialization=specialization, price=price, address=address
+    )
+    crud_doctors.update_doctor(db=db, doctor_id=doctor_id, doctor=doctor)
+    return {"request": request}
+
+
 @router.post("/delete-doctor")
 @render_doctors("doctors.html")
 async def delete_doctor(

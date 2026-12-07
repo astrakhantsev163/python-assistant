@@ -33,10 +33,10 @@
     gap: 16px;
     flex-wrap: wrap;
     margin-bottom: 20px;
-    padding: 18px;
+    padding: 16px;
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--glass-strong);
 }
 
 .weather-now .weather-temp {
@@ -45,8 +45,51 @@
 
 .weather-modal-forecast {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-    gap: 12px;
+}
+
+.forecast-row {
+    display: grid;
+    grid-template-columns: 56px 64px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.forecast-row:last-child {
+    border-bottom: 0;
+}
+
+.forecast-time,
+.forecast-temp {
+    font-variant-numeric: tabular-nums;
+}
+
+.forecast-time {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.forecast-temp {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.forecast-info {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.forecast-type {
+    font-size: 0.95rem;
+    color: var(--text);
+}
+
+.forecast-day {
+    font-size: 0.8rem;
+    color: var(--muted);
 }
 
 .weather-meta {
@@ -66,6 +109,6 @@
     }
 
     .weather-modal-content {
-        padding: 22px;
+        padding: 24px;
     }
 }

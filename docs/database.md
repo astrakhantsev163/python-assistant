@@ -28,6 +28,15 @@ postgresql+psycopg2://{POSTGRES_USER}:{POSTGRES_PASS}@{DB_HOST}:5432/{DB_NAME}
 | `price` | varchar | NOT NULL |
 | `address` | varchar | NOT NULL |
 
+Таблица `purchase_items` (модель `db/models/models_purchases.py`, страница «Закупка»):
+
+| Колонка | Тип | Ограничения |
+|---|---|---|
+| `id` | integer | PK, autoincrement |
+| `name` | varchar | NOT NULL |
+| `charge_level` | integer | NOT NULL, default 5; значения 0–5 (уровень «зарядки») |
+| `last_purchase_date` | date | NOT NULL |
+
 Слои:
 
 - `db/models/` — SQLAlchemy-модели на общем `Base` из `db/postgres.py`;
@@ -36,9 +45,8 @@ postgresql+psycopg2://{POSTGRES_USER}:{POSTGRES_PASS}@{DB_HOST}:5432/{DB_NAME}
 
 ## Создание таблиц
 
-`main.py` в `lifespan` вызывает
-`models_doctors.Base.metadata.create_all(bind=engine)` — таблицы создаются при
-старте приложения.
+`main.py` в `lifespan` вызывает `create_all` для моделей `doctors` и `purchase_items`
+(`Base` общий, модели импортируются в `main.py`) — таблицы создаются при старте приложения.
 
 Это временное решение. При расширении схемы:
 

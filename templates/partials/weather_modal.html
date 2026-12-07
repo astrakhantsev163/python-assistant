@@ -1,6 +1,6 @@
 <div id="weather-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="weather-modal-title">
     <div class="modal-content weather-modal-content">
-        <button type="button" class="close" aria-label="Закрыть">&times;</button>
+        <button type="button" class="close" aria-label="Закрыть"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         <div class="weather-modal-head">
             <h2 id="weather-modal-title">Погода и курсы</h2>
             <label class="field" for="weather-city">
@@ -34,21 +34,21 @@
                     <span class="muted">{{ header.city }}</span>
                 </div>
                 {% if header.forecast %}
-                <div class="weather-modal-forecast">
+                <ul class="weather-modal-forecast">
                     {% for point in header.forecast %}
-                    <article class="weather-card">
-                        <div class="weather-card-head">
-                            <h3>{{ point.day_of_week }}</h3>
-                            <span class="weather-time">{{ point.time.strftime('%H:%M') }}</span>
+                    <li class="forecast-row">
+                        <span class="forecast-time">{{ point.time.strftime('%H:%M') }}</span>
+                        <span class="forecast-temp">{{ point.temperature }}°C</span>
+                        <div class="forecast-info">
+                            <span class="forecast-day">{{ point.day_of_week }}</span>
+                            <span class="forecast-type">{{ point.weather_type }}</span>
+                            <span class="weather-meta">
+                                Ощущается {{ point.feels_like }}°C · влажность {{ point.humidity }}% · ветер {{ point.wind_speed }} м/с
+                            </span>
                         </div>
-                        <p class="weather-temp">{{ point.temperature }}°C</p>
-                        <p class="weather-type">{{ point.weather_type }}</p>
-                        <p class="weather-meta">
-                            Ощущается {{ point.feels_like }}°C · влажность {{ point.humidity }}% · ветер {{ point.wind_speed }} м/с
-                        </p>
-                    </article>
+                    </li>
                     {% endfor %}
-                </div>
+                </ul>
                 {% else %}
                 <p class="muted">Прогноз сейчас недоступен.</p>
                 {% endif %}

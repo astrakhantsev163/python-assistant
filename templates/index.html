@@ -7,7 +7,7 @@
     <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/styles/base.css">
     <link rel="stylesheet" href="/static/styles/header.css">
     <link rel="stylesheet" href="/static/styles/main.css">
@@ -21,16 +21,18 @@
 <body>
     {% with active_page='home' %}
     {% include "partials/header.html" %}
+    <div class="layout">
+        {% include "partials/sidebar.html" %}
+        <main>
+            <div class="container">
+                <section class="hero">
+                    <h1>Главная</h1>
+                    <p class="muted">Заглушка: содержимое появится позже.</p>
+                </section>
+            </div>
+        </main>
+    </div>
     {% endwith %}
-
-    <main>
-        <div class="container">
-            <section class="hero">
-                <h1>Главная</h1>
-                <p class="muted">Заглушка: содержимое появится позже.</p>
-            </section>
-        </div>
-    </main>
 
     <footer>
         <div class="container">
