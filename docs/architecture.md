@@ -25,11 +25,13 @@ Telegram ──> telebot polling (поток) ──> helpers (погода/ку
 | `db/models/` | SQLAlchemy-модели |
 | `db/schemas/` | Pydantic-схемы |
 | `db/cruds/` | Запросы к БД |
-| `helpers/weather.py` | `Weather` — 7 точек прогноза OpenWeatherMap |
-| `helpers/news.py` | `News` — курсы USD/EUR через exchangerate-api |
+| `helpers/weather.py` | `Weather` — текущая погода и прогноз на 7 точек OpenWeatherMap |
+| `helpers/news.py` | `News` — курсы валют к рублю по XML ЦБ РФ |
 | `helpers/scheduler.py` | Пустой задел под планировщик |
 | `telegram_bot/telegram_bot.py` | `TelegramBot`: /start, погода, курсы, /stop |
 | `utils/decorators.py` | `render_main_template`, `render_doctors` — общий контекст + Jinja2 |
+| `utils/header_data.py` | `build_header_data` — данные шапки и попапа: погода, прогноз, курсы, города |
+| `utils/ttl_cache.py` | `TTLCache` — кэш шапки на 5 минут; ошибки не кэшируются |
 | `templates/` | Jinja2-страницы |
 | `static/` | CSS, JS, favicon |
 | `tests/` | pytest: конфиг, CRUD, helpers, страницы, lifespan |
@@ -38,8 +40,7 @@ Telegram ──> telebot polling (поток) ──> helpers (погода/ку
 
 | Метод | Путь | Назначение |
 |---|---|---|
-| GET | `/` | Главная: курсы + прогноз для `DEFAULT_CITY` |
-| GET | `/weather?city=<RU name>` | Главная с прогнозом для города, ставит cookie |
+| GET | `/` | Главная-заглушка; погода, прогноз и курсы — в шапке и попапе |
 | GET | `/health` | Проверка доступности: `{"status": "ok"}` |
 | GET | `/doctors/` | Список докторов |
 | POST | `/doctors/add-doctor` | Форма: `full_name`, `specialization`, `price`, `address` |
@@ -83,8 +84,8 @@ dict; `render_doctors` дополнительно требует `db`. Ката�
 
 | Сервис | Модуль | Настройки | Особенности |
 |---|---|---|---|
-| OpenWeatherMap | `helpers/weather.py` | `API_KEY`, `FORECAST_URL` | `cnt=7`, `lru_cache(maxsize=10)`, русские дни/описания |
-| exchangerate-api | `helpers/news.py` | `USD_TOKEN` | при пустом токене данные не приходят |
+| OpenWeatherMap | `helpers/weather.py` | `API_KEY`, `FORECAST_URL`, `CURRENT_URL` | текущая погода + `cnt=7`, таймаут 10 с, русские дни/описания |
+| ЦБ РФ | `helpers/news.py` | `CBR_RATES_URL` | XML `XML_daily.asp`, без ключа; курс = `Value / Nominal`, обновляется раз в день |
 | Telegram Bot API | `telegram_bot/` | `BOT_TOKEN` | `telebot` (pyTelegramBotAPI) |
 
 ## Точки расширения

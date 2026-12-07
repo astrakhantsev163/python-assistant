@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 os.environ.setdefault("BOT_TOKEN", "123456:TEST_TOKEN")
-os.environ.setdefault("DEFAULT_CITY", "Москва")
 
 import main  # noqa: E402
 from db.postgres import Base  # noqa: E402
@@ -44,6 +43,28 @@ class FakeBot:
 class FakeWeather:
     def __init__(self, city):
         self.city = city
+
+    def get_current(self):
+        return {
+            "temperature": 1,
+            "feels_like": 0,
+            "humidity": 70,
+            "wind_speed": 3.0,
+            "weather_type": "Ясно",
+        }
+
+    def get_forecast(self):
+        return [
+            {
+                "day_of_week": "Понедельник",
+                "time": time(12, 0),
+                "temperature": 2,
+                "feels_like": -1,
+                "humidity": 65,
+                "wind_speed": 4.5,
+                "weather_type": "Облачно",
+            }
+        ]
 
     def get_weather_for_21_hours(self):
         return ["Понедельник"], [time(12, 0)], [1], ["Ясно"]

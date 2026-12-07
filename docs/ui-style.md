@@ -23,8 +23,9 @@
 <link rel="stylesheet" href="/static/styles/buttons.css">
 <link rel="stylesheet" href="/static/styles/weather_cards.css">
 <link rel="stylesheet" href="/static/styles/burger_menu.css">
-<!-- только на странице докторов -->
+<!-- на страницах с модалками -->
 <link rel="stylesheet" href="/static/styles/modal_doctors.css">
+<link rel="stylesheet" href="/static/styles/modal_weather.css">
 ```
 
 Шрифт Inter — Google Fonts с fallback на `Segoe UI`/`system-ui`. Пути к статике
@@ -35,13 +36,14 @@
 | Файл | Содержимое |
 |---|---|
 | `base.css` | токены, reset, фон, типографика, `.container`, `.muted`, `overflow-x: clip` |
-| `header.css` | `.site-header`, шапка, бренд, десктопное меню |
+| `header.css` | `.site-header`, шапка, бренд, виджет погоды `.header-widget`, десктопное меню |
 | `main.css` | `main`, `.hero`, `.dashboard`, `.panel`, формы, сетки/адаптив 1000px |
 | `footer.css` | футер |
 | `buttons.css` | `.submit-button`, `.btn`, `.btn-danger` |
 | `weather_cards.css` | `.weather-grid`, `.weather-card`, карточки погоды и докторов |
 | `burger_menu.css` | мобильное меню (≤820px) |
 | `modal_doctors.css` | `.modal`, `.modal-content`, `.close`, `.modal-actions` |
+| `modal_weather.css` | попап погоды и курсов: `.weather-modal-*`, `.weather-now`, `.weather-modal-forecast` |
 
 ## Токены (`base.css`, `:root`)
 
@@ -89,7 +91,9 @@
 | `.close-btn` | доктора | круглая кнопка удаления на карточке |
 | `.submit-button` / `.btn` | действия | градиентная кнопка-пилюля |
 | `.btn-danger` | удаление | красная кнопка |
-| `.modal` / `.modal-content` / `.close` | доктора | оверлей и стеклянное окно |
+| `.modal` / `.modal-content` / `.close` | доктора, погода | оверлей и стеклянное окно |
+| `.header-widget` | шапка | кнопка-пилюля: город, температура, описание, курсы; открывает попап погоды |
+| `.weather-modal-content` | попап погоды | широкое окно (960px): шапка с выбором города, текущая погода, прогноз, курсы |
 | `.modal-actions` | доктора | отступ у формы в модалке |
 
 ## Каркас страницы

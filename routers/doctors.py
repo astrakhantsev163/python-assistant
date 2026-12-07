@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from db.cruds import crud_doctors
 from db.schemas import schema_doctors
-from dependencies import get_db
+from dependencies import get_db, get_header_data
 from utils.decorators import render_doctors
 
 router = APIRouter(prefix="/doctors", tags=["doctors"])
@@ -11,7 +11,11 @@ router = APIRouter(prefix="/doctors", tags=["doctors"])
 
 @router.get("/")
 @render_doctors("doctors.html")
-async def get_doctors(request: Request, db: Session = Depends(get_db)):
+async def get_doctors(
+    request: Request,
+    db: Session = Depends(get_db),
+    header: dict = Depends(get_header_data),
+):
     """Страница со списком докторов."""
     return {"request": request}
 
@@ -25,6 +29,7 @@ async def add_doctor(
     price: str = Form(...),
     address: str = Form(...),
     db: Session = Depends(get_db),
+    header: dict = Depends(get_header_data),
 ):
     """Добавляет доктора из данных формы."""
     doctor = schema_doctors.DoctorCreate(
@@ -40,6 +45,7 @@ async def delete_doctor(
     request: Request,
     db: Session = Depends(get_db),
     doctor_id: str = Form(...),
+    header: dict = Depends(get_header_data),
 ):
     """Удаляет доктора по id из формы."""
     crud_doctors.delete_doctor(db=db, doctor_id=doctor_id)

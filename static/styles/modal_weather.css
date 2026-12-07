@@ -1,0 +1,71 @@
+.weather-modal-content {
+    max-width: 960px;
+}
+
+.weather-modal-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    padding-right: 40px;
+}
+
+.weather-modal-head h2 {
+    margin-bottom: 0;
+}
+
+.weather-modal-head .field {
+    min-width: 220px;
+}
+
+.weather-modal-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    gap: 20px;
+}
+
+.weather-now {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.weather-now .weather-temp {
+    font-size: 2.2rem;
+}
+
+.weather-modal-forecast {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 12px;
+}
+
+.weather-meta {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--muted);
+}
+
+.weather-modal-rates .stats {
+    grid-template-columns: 1fr;
+}
+
+@media (max-width: 820px) {
+    .weather-modal-body {
+        grid-template-columns: 1fr;
+    }
+
+    .weather-modal-content {
+        padding: 22px;
+    }
+}

@@ -18,9 +18,9 @@ class Settings(BaseSettings):
 
     API_KEY: str | None = None
     FORECAST_URL: str = "http://api.openweathermap.org/data/2.5/forecast"
-    DEFAULT_CITY: str | None = None
+    CURRENT_URL: str = "https://api.openweathermap.org/data/2.5/weather"
     BOT_TOKEN: str | None = None
-    USD_TOKEN: str | None = None
+    CBR_RATES_URL: str = "https://www.cbr.ru/scripts/XML_daily.asp"
     POSTGRES_USER: str | None = None
     POSTGRES_PASS: str | None = None
     DB_HOST: str | None = None

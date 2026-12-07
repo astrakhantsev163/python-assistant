@@ -13,14 +13,82 @@ def make_payload(full_name="Иванов Иван"):
     }
 
 
-def test_index_page_renders_weather_and_rates(client):
+def test_index_page_shows_header_weather_and_rates(client):
     response = client.get("/")
 
     assert response.status_code == 200
-    assert "Ваш персональный помощник" in response.text
-    assert "Понедельник" in response.text
+    assert "Заглушка" in response.text
+    assert "Санкт-Петербург" in response.text
     assert "Ясно" in response.text
     assert "90.0" in response.text
+
+
+def test_header_is_shown_on_doctors_page(client):
+    response = client.get("/doctors/")
+
+    assert response.status_code == 200
+    assert "Санкт-Петербург" in response.text
+    assert "USD 90.0" in response.text
+
+
+def test_header_uses_city_from_cookie(client):
+    client.cookies.set("selected_city", "Moscow")
+
+    response = client.get("/")
+
+    assert "Москва" in response.text
+
+
+def test_header_falls_back_to_default_city_for_unknown_cookie(client):
+    client.cookies.set("selected_city", "Atlantis")
+
+    response = client.get("/")
+
+    assert "Санкт-Петербург" in response.text
+
+
+def test_weather_popup_shows_forecast_and_rates(client):
+    response = client.get("/")
+
+    assert 'id="weather-modal"' in response.text
+    assert "Прогноз на 21 час" in response.text
+    assert "Ощущается как 0°C" in response.text
+    assert "Облачно" in response.text
+    assert 'value="Saint Petersburg" selected' in response.text
+    assert "Москва</option>" in response.text
+
+
+def test_weather_popup_selects_city_from_cookie(client):
+    client.cookies.set("selected_city", "Moscow")
+
+    response = client.get("/doctors/")
+
+    assert 'value="Moscow" selected' in response.text
+    assert 'id="weather-modal"' in response.text
+
+
+def test_popup_shows_placeholder_when_forecast_fails(client, app):
+    class BrokenForecastWeather:
+        def __init__(self, city):
+            self.city = city
+
+        def get_current(self):
+            return {
+                "temperature": 1,
+                "feels_like": 0,
+                "humidity": 70,
+                "wind_speed": 3.0,
+                "weather_type": "Ясно",
+            }
+
+        def get_forecast(self):
+            raise RuntimeError("нет прогноза")
+
+    app.state.weather_factory = BrokenForecastWeather
+
+    response = client.get("/")
+
+    assert "Прогноз сейчас недоступен" in response.text
 
 
 def test_health_endpoint_returns_ok(client):
@@ -30,20 +98,12 @@ def test_health_endpoint_returns_ok(client):
     assert response.json() == {"status": "ok"}
 
 
-def test_weather_page_selects_city(client):
-    response = client.get("/weather", params={"city": "Москва"})
-
-    assert response.status_code == 200
-    assert "Выбран город: Москва" in response.text
-    assert response.cookies.get("selected_city") == "Moscow"
-
-
 def test_index_page_survives_weather_failure(client, app):
     class BrokenWeather:
         def __init__(self, city):
             self.city = city
 
-        def get_weather_for_21_hours(self):
+        def get_current(self):
             raise RuntimeError("нет погоды")
 
     app.state.weather_factory = BrokenWeather
@@ -51,7 +111,38 @@ def test_index_page_survives_weather_failure(client, app):
     response = client.get("/")
 
     assert response.status_code == 200
+    assert ">—</span>" in response.text
     assert "90.0" in response.text
+
+
+def test_header_weather_failure_is_not_cached(client, app):
+    class FlakyWeather:
+        attempts = 0
+
+        def __init__(self, city):
+            self.city = city
+
+        def get_current(self):
+            FlakyWeather.attempts += 1
+            if FlakyWeather.attempts == 1:
+                raise RuntimeError("нет погоды")
+            return {
+                "temperature": 5,
+                "feels_like": 3,
+                "humidity": 60,
+                "wind_speed": 2.0,
+                "weather_type": "Облачно",
+            }
+
+        def get_forecast(self):
+            return []
+
+    app.state.weather_factory = FlakyWeather
+    first = client.get("/")
+    second = client.get("/")
+
+    assert ">—</span>" in first.text
+    assert "5°C" in second.text
 
 
 def test_doctors_page_lists_saved_doctors(client, session):

@@ -7,7 +7,7 @@
 - `<html lang="ru">`, осмысленный `<title>`;
 - `<head>`: Inter из Google Fonts + CSS **в этом порядке**:
   `base → header → main → footer → buttons → weather_cards → burger_menu`
-  (+ `modal_doctors` только там, где есть модалки);
+  (+ `modal_doctors` и `modal_weather` там, где есть модалки; попап погоды подключается на каждой странице);
 - шапка `.site-header` с бургером и `.menu`; активный пункт — `.is-active`;
 - `<main><div class="container">…</div></main>`; `<h1>` в `.hero`;
 - футер.
@@ -16,8 +16,9 @@
 
 - Пути к статике — абсолютные: `/static/...` (иначе ломаются на `/doctors/`).
 - Контекст приходит из `utils/decorators.py`; функция роутера обязана вернуть dict.
-  Главная получает `weather_data`, `selected_city`, `usd`, `eur`, `today`, `city_choices`;
-  доктора — `doctors` (кортеж списков для `zip`).
+  Все страницы получают `header` (город, погода за текущий час, прогноз, курсы, список городов)
+  через `Depends(get_header_data)`; главная передаёт пустой dict; доктора — `doctors`
+  (кортеж списков для `zip`).
 - Форматирование времени: `{{ time.strftime('%H:%M') }}`.
 - Модалки — в конце `<body>`, не внутри `.weather-card` (там `backdrop-filter`/`transform`).
 - ID на странице уникальны; JS-хуки не переименовывать: `#add-doctor`, `#modal-doctor`,

@@ -15,89 +15,19 @@
     <link rel="stylesheet" href="/static/styles/buttons.css">
     <link rel="stylesheet" href="/static/styles/weather_cards.css">
     <link rel="stylesheet" href="/static/styles/burger_menu.css">
+    <link rel="stylesheet" href="/static/styles/modal_doctors.css">
+    <link rel="stylesheet" href="/static/styles/modal_weather.css">
 </head>
 <body>
-    <header class="site-header">
-        <div class="container header-inner">
-            <a class="brand" href="/">Personal Assistant</a>
-            <input type="checkbox" id="menu-toggle" class="menu-toggle">
-            <label for="menu-toggle" class="menu-icon" aria-label="Открыть меню">
-                <span></span>
-                <span></span>
-                <span></span>
-            </label>
-            <nav class="menu" aria-label="Основная навигация">
-                <ul>
-                    <li><a href="/" class="is-active">Главная</a></li>
-                    <li><a href="/doctors/">Доктора</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
+    {% with active_page='home' %}
+    {% include "partials/header.html" %}
+    {% endwith %}
 
     <main>
         <div class="container">
             <section class="hero">
-                <h1>Ваш персональный помощник</h1>
-                <p class="muted">Погода, курсы валют и избранные доктора — в одном месте.</p>
-            </section>
-
-            <section class="dashboard">
-                <article class="panel">
-                    <div class="panel-head">
-                        <h2>Курс валют</h2>
-                        <span class="badge">на {{ today }}</span>
-                    </div>
-                    <div class="stats">
-                        <div class="stat">
-                            <span class="stat-label">Доллар (USD)</span>
-                            <span class="stat-value">{{ usd }}</span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-label">Евро (EUR)</span>
-                            <span class="stat-value">{{ eur }}</span>
-                        </div>
-                    </div>
-                </article>
-
-                <article class="panel">
-                    <div class="panel-head">
-                        <h2>Прогноз погоды</h2>
-                        <span class="badge">на 21 час</span>
-                    </div>
-                    <form class="weather-form" action="/weather" method="get">
-                        <label class="field" for="city_choices">
-                            <span class="field-label">Город</span>
-                            <select id="city_choices" name="city">
-                                {% for choice in city_choices %}
-                                <option value="{{ choice }}" {% if choice == selected_city %}selected{% endif %}>
-                                    {{ choice }}
-                                </option>
-                                {% endfor %}
-                            </select>
-                        </label>
-                        <button name="get-weather" type="submit" class="submit-button">Показать прогноз</button>
-                    </form>
-                </article>
-            </section>
-
-            <section>
-                <div class="section-head">
-                    <h2>Погода на 21 час</h2>
-                    <span class="muted">Выбран город: {{ selected_city or '—' }}</span>
-                </div>
-                <div id="weather-container" class="weather-grid">
-                    {% for day, time, temp, type in weather_data %}
-                    <article class="weather-card">
-                        <div class="weather-card-head">
-                            <h3>{{ day }}</h3>
-                            <span class="weather-time">{{ time.strftime('%H:%M') }}</span>
-                        </div>
-                        <p class="weather-temp">{{ temp }}°C</p>
-                        <p class="weather-type">{{ type }}</p>
-                    </article>
-                    {% endfor %}
-                </div>
+                <h1>Главная</h1>
+                <p class="muted">Заглушка: содержимое появится позже.</p>
             </section>
         </div>
     </main>
@@ -107,5 +37,9 @@
             <p>&copy; 2025 Personal Assistant. Все права защищены.</p>
         </div>
     </footer>
+
+    {% include "partials/weather_modal.html" %}
+
+    <script src="/static/javascript/weather_modal.js"></script>
 </body>
 </html>

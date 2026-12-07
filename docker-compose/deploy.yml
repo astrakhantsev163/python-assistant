@@ -7,7 +7,7 @@ services:
       dockerfile: Dockerfile
     container_name: personal-assistant
     ports:
-      - "8000:8000"
+      - "8010:8010"
     environment:
       - DB_HOST=postgres
       - DB_NAME=personal_assistant

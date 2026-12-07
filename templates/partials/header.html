@@ -1,0 +1,23 @@
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" href="/">Personal Assistant</a>
+        <button type="button" id="weather-open" class="header-widget" aria-haspopup="dialog" aria-controls="weather-modal" aria-label="Открыть погоду и курсы валют">
+            <span class="header-city">{{ header.city }}</span>
+            <span class="header-temp">{{ (header.weather.temperature ~ '°C') if header.weather else '—' }}</span>
+            <span class="header-type">{{ header.weather.weather_type if header.weather else '—' }}</span>
+            <span class="header-rates">USD {{ header.usd }} · EUR {{ header.eur }}</span>
+        </button>
+        <input type="checkbox" id="menu-toggle" class="menu-toggle">
+        <label for="menu-toggle" class="menu-icon" aria-label="Открыть меню">
+            <span></span>
+            <span></span>
+            <span></span>
+        </label>
+        <nav class="menu" aria-label="Основная навигация">
+            <ul>
+                <li><a href="/" {% if active_page == 'home' %}class="is-active"{% endif %}>Главная</a></li>
+                <li><a href="/doctors/" {% if active_page == 'doctors' %}class="is-active"{% endif %}>Доктора</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
