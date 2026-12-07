@@ -40,6 +40,7 @@ Telegram ──> telebot polling (поток) ──> helpers (погода/ку
 |---|---|---|
 | GET | `/` | Главная: курсы + прогноз для `DEFAULT_CITY` |
 | GET | `/weather?city=<RU name>` | Главная с прогнозом для города, ставит cookie |
+| GET | `/health` | Проверка доступности: `{"status": "ok"}` |
 | GET | `/doctors/` | Список докторов |
 | POST | `/doctors/add-doctor` | Форма: `full_name`, `specialization`, `price`, `address` |
 | POST | `/doctors/delete-doctor` | Форма: `doctor_id` |

@@ -23,6 +23,13 @@ def test_index_page_renders_weather_and_rates(client):
     assert "90.0" in response.text
 
 
+def test_health_endpoint_returns_ok(client):
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
 def test_weather_page_selects_city(client):
     response = client.get("/weather", params={"city": "Москва"})
 
