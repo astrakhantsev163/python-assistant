@@ -6,30 +6,43 @@ services:
       context: ../
       dockerfile: Dockerfile
     container_name: personal-assistant
-    ports:
-      - "8010:8010"
+    env_file:
+      - ../.env
     environment:
       - DB_HOST=postgres
       - DB_NAME=personal_assistant
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASS=${POSTGRES_PASS}
+    expose:
+      - "8010"
     depends_on:
       - postgres
     restart: always
 
   postgres:
-    image: postgres:14
+    image: postgres:17
     container_name: postgres
     environment:
       POSTGRES_DB: personal_assistant
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASS}
-    ports:
-      - "5432:5432"
     volumes:
-      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
       - postgres_data:/var/lib/postgresql/data
+    restart: always
+
+  caddy:
+    image: caddy:2
+    container_name: caddy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
     restart: always
 
 volumes:
   postgres_data:
+  caddy_data:
+  caddy_config:
