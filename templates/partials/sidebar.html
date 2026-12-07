@@ -1,0 +1,9 @@
+<aside class="sidebar">
+    <nav class="menu" aria-label="Основная навигация">
+        <ul>
+            <li><a href="/" {% if active_page == 'home' %}class="is-active"{% endif %}>Главная</a></li>
+            <li><a href="/doctors/" {% if active_page == 'doctors' %}class="is-active"{% endif %}>Доктора</a></li>
+            <li><a href="/purchase/" {% if active_page == 'purchase' %}class="is-active"{% endif %}>Закупка</a></li>
+        </ul>
+    </nav>
+</aside>

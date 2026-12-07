@@ -4,29 +4,26 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.8rem 1.4rem;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 999px;
-    background: linear-gradient(135deg, #7c5cff, #22d3ee);
-    color: #050818;
+    padding: 12px 20px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: var(--on-accent);
     font-size: 0.95rem;
-    font-weight: 700;
+    font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
-    box-shadow: 0 10px 30px rgba(124, 92, 255, 0.35);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    transition: filter 0.2s ease, transform 0.15s ease;
 }
 
 .submit-button:hover,
 .btn:hover {
-    transform: translateY(-1px);
     filter: brightness(1.06);
-    box-shadow: 0 14px 36px rgba(124, 92, 255, 0.45);
 }
 
 .submit-button:active,
 .btn:active {
-    transform: translateY(0);
+    transform: scale(0.98);
 }
 
 .btn-danger {
@@ -34,20 +31,21 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    padding: 0.8rem 1.4rem;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 999px;
-    background: linear-gradient(135deg, #fb7185, #f43f5e);
-    color: #1a0509;
+    padding: 12px 20px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--danger);
+    color: var(--bg);
     font-size: 0.95rem;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 10px 30px rgba(244, 63, 94, 0.3);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    transition: filter 0.2s ease, transform 0.15s ease;
 }
 
 .btn-danger:hover {
-    transform: translateY(-1px);
     filter: brightness(1.05);
-    box-shadow: 0 14px 36px rgba(244, 63, 94, 0.4);
+}
+
+.btn-danger:active {
+    transform: scale(0.98);
 }

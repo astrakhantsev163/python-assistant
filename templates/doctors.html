@@ -7,7 +7,7 @@
     <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/styles/base.css">
     <link rel="stylesheet" href="/static/styles/header.css">
     <link rel="stylesheet" href="/static/styles/main.css">
@@ -21,8 +21,8 @@
 <body>
     {% with active_page='doctors' %}
     {% include "partials/header.html" %}
-    {% endwith %}
-
+    <div class="layout">
+        {% include "partials/sidebar.html" %}
     <main>
         <div class="container">
             <section class="hero hero-row">
@@ -30,7 +30,7 @@
                     <h1>Избранные доктора</h1>
                     <p class="muted">Сохраняйте специалистов и их контакты в одном списке.</p>
                 </div>
-                <button type="button" id="add-doctor" class="submit-button">+ Добавить доктора</button>
+                <button type="button" id="add-doctor" class="submit-button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Добавить доктора</button>
             </section>
 
             <div id="weather-container" class="weather-grid">
@@ -38,11 +38,21 @@
                 <article class="weather-card doctor-card">
                     <button
                         type="button"
+                        class="edit-btn"
+                        data-doctor-id="{{ doctor_id }}"
+                        data-doctor-name="{{ full_name }}"
+                        data-doctor-specialization="{{ spec }}"
+                        data-doctor-price="{{ price }}"
+                        data-doctor-address="{{ address }}"
+                        aria-label="Изменить доктора {{ full_name }}"
+                    ><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+                    <button
+                        type="button"
                         class="close-btn"
                         data-doctor-id="{{ doctor_id }}"
                         data-doctor-name="{{ full_name }}"
                         aria-label="Удалить доктора {{ full_name }}"
-                    >×</button>
+                    ><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
                     <h3>{{ full_name }}</h3>
                     <div class="doctor-meta">
                         <p><span>Специализация</span><strong>{{ spec }}</strong></p>
@@ -54,12 +64,15 @@
             </div>
         </div>
     </main>
+    </div>
+    {% endwith %}
 
     <div id="modal-doctor" class="modal">
         <div class="modal-content">
-            <button type="button" class="close" aria-label="Закрыть">&times;</button>
-            <h2>Новый доктор</h2>
-            <form action="/doctors/add-doctor" method="post">
+            <button type="button" class="close" aria-label="Закрыть"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            <h2 id="doctor-modal-title">Новый доктор</h2>
+            <form id="doctor-form" action="/doctors/add-doctor" method="post">
+                <input type="hidden" id="doctor-id" name="doctor_id" value="">
                 <label class="field" for="full_name">
                     <span class="field-label">Имя *</span>
                     <input type="text" id="full_name" name="full_name" placeholder="Иванов Иван" required>
@@ -76,14 +89,14 @@
                     <span class="field-label">Адрес *</span>
                     <input type="text" id="address" name="address" placeholder="ул. Ленина, 1" required>
                 </label>
-                <button type="submit" class="submit-button">Добавить</button>
+                <button type="submit" id="doctor-submit" class="submit-button">Добавить</button>
             </form>
         </div>
     </div>
 
     <div id="delete-modal" class="modal">
         <div class="modal-content">
-            <button type="button" class="close" aria-label="Закрыть">&times;</button>
+            <button type="button" class="close" aria-label="Закрыть"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
             <h2>Удалить доктора?</h2>
             <p class="muted" id="delete-doctor-name"></p>
             <form class="modal-actions" action="/doctors/delete-doctor" method="post">

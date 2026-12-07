@@ -23,6 +23,15 @@ def test_index_page_shows_header_weather_and_rates(client):
     assert "90.0" in response.text
 
 
+def test_purchase_page_shows_title_and_active_menu_item(client):
+    response = client.get("/purchase/")
+
+    assert response.status_code == 200
+    assert "<h1>Закупка</h1>" in response.text
+    assert 'href="/purchase/" class="is-active"' in response.text
+    assert "Санкт-Петербург" in response.text
+
+
 def test_header_is_shown_on_doctors_page(client):
     response = client.get("/doctors/")
 
@@ -181,6 +190,26 @@ def test_add_and_delete_doctor(client, session):
     assert deleted.status_code == 200
     assert name not in deleted.text
     assert crud_doctors.get_doctor_by_id(session, int(match.group(1))) is None
+
+
+def test_update_doctor_changes_card(client, session):
+    doctor = crud_doctors.create_doctor(session, DoctorCreate(**make_payload("Старое Имя")))
+
+    response = client.post(
+        "/doctors/update-doctor",
+        data={**make_payload("Новое Имя"), "doctor_id": str(doctor.id)},
+    )
+
+    assert response.status_code == 200
+    assert "Новое Имя" in response.text
+    assert "Старое Имя" not in response.text
+    assert f'data-doctor-id="{doctor.id}"' in response.text
+
+
+def test_update_doctor_requires_id(client):
+    response = client.post("/doctors/update-doctor", data=make_payload("Иванов"))
+
+    assert response.status_code == 422
 
 
 def test_add_doctor_requires_fields(client):

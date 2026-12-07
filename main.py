@@ -9,12 +9,12 @@ from sqlalchemy.engine import Engine
 from starlette.staticfiles import StaticFiles
 
 from config import logger
-from db.models import models_doctors
+from db.models import models_doctors, models_purchases
 from db.postgres import create_session_factory, engine
 from dependencies import get_header_data
 from helpers.news import News
 from helpers.weather import Weather
-from routers import doctors
+from routers import doctors, purchase
 from telegram_bot.telegram_bot import TelegramBot
 from utils.decorators import render_main_template
 from utils.ttl_cache import TTLCache
@@ -42,6 +42,7 @@ async def get_main_page(request: Request, header: dict = Depends(get_header_data
 async def lifespan(app: FastAPI):
     """Готовит таблицы и запускает/останавливает Telegram-бота."""
     models_doctors.Base.metadata.create_all(bind=app.state.db_engine)
+    models_purchases.Base.metadata.create_all(bind=app.state.db_engine)
     bot = app.state.telegram_bot or TelegramBot()
     app.state.telegram_bot = bot
     bot_thread = Thread(target=bot.run_bot, daemon=True)
@@ -78,6 +79,7 @@ def create_app(
     app.mount("/static", StaticFiles(directory=styles.resolve()), name="static")
     app.include_router(router)
     app.include_router(doctors.router)
+    app.include_router(purchase.router)
 
     # Middleware для отключения кэширования
     @app.middleware("http")
