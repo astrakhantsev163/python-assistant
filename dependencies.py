@@ -1,10 +1,15 @@
 from collections.abc import Callable, Iterator
 
-from fastapi import Request
+from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
+from config import City
 from helpers.news import News
 from helpers.weather import Weather
+from utils.header_data import build_header_data
+from utils.ttl_cache import TTLCache
+
+DEFAULT_CITY_EN = City.saint_petersburg.en_name
 
 
 def get_db(request: Request) -> Iterator[Session]:
@@ -24,3 +29,20 @@ def get_news(request: Request) -> News:
 def get_weather_factory(request: Request) -> Callable[[str], Weather]:
     """Фабрика Weather для выбранного города."""
     return request.app.state.weather_factory
+
+
+def get_header_data(
+    request: Request,
+    news: News = Depends(get_news),
+    weather_factory: Callable[[str], Weather] = Depends(get_weather_factory),
+) -> dict:
+    """Данные шапки для города из cookie `selected_city`; по умолчанию Санкт-Петербург."""
+    city_en = request.cookies.get("selected_city", DEFAULT_CITY_EN)
+    if City.get_ru_name_by_en(city_en) is None:
+        city_en = DEFAULT_CITY_EN
+    cache: TTLCache = request.app.state.header_cache
+    return cache.get_or_set(
+        city_en,
+        lambda: build_header_data(city_en, news, weather_factory),
+        should_cache=lambda data: data["weather"] is not None,
+    )

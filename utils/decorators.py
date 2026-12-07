@@ -32,6 +32,7 @@ def render_main_template(template_name: str):
                 "today": date.today().strftime("%d.%m.%Y"),
                 "city_choices": City.choices_ru(),
                 "selected_city": data.get("selected_city"),
+                "header": kwargs.get("header"),
                 **data,
             }
             response = templates.TemplateResponse(request, template_name, context)
@@ -71,6 +72,7 @@ def render_doctors(template_name: str, skip: int = 0, limit: int = 25):
             context = {
                 "request": request,
                 "doctors": list(zip(doctor_id, full_name, specialization, price, address)),
+                "header": kwargs.get("header"),
                 **doctors_data,
             }
             return templates.TemplateResponse(request, template_name, context)

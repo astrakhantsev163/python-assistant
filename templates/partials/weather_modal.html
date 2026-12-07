@@ -1,0 +1,71 @@
+<div id="weather-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="weather-modal-title">
+    <div class="modal-content weather-modal-content">
+        <button type="button" class="close" aria-label="Закрыть">&times;</button>
+        <div class="weather-modal-head">
+            <h2 id="weather-modal-title">Погода и курсы</h2>
+            <label class="field" for="weather-city">
+                <span class="field-label">Город</span>
+                <select id="weather-city" name="city">
+                    {% for city_en, city_ru in header.cities %}
+                    <option value="{{ city_en }}" {% if city_en == header.city_en %}selected{% endif %}>{{ city_ru }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        </div>
+
+        <div class="weather-modal-body">
+            <section>
+                <div class="weather-now">
+                    <div>
+                        <p class="weather-temp">{{ (header.weather.temperature ~ '°C') if header.weather else '—' }}</p>
+                        <p class="weather-type">{{ header.weather.weather_type if header.weather else '—' }}</p>
+                    </div>
+                    {% if header.weather %}
+                    <p class="weather-meta">
+                        Ощущается как {{ header.weather.feels_like }}°C ·
+                        влажность {{ header.weather.humidity }}% ·
+                        ветер {{ header.weather.wind_speed }} м/с
+                    </p>
+                    {% endif %}
+                </div>
+
+                <div class="section-head">
+                    <h3>Прогноз на 21 час</h3>
+                    <span class="muted">{{ header.city }}</span>
+                </div>
+                {% if header.forecast %}
+                <div class="weather-modal-forecast">
+                    {% for point in header.forecast %}
+                    <article class="weather-card">
+                        <div class="weather-card-head">
+                            <h3>{{ point.day_of_week }}</h3>
+                            <span class="weather-time">{{ point.time.strftime('%H:%M') }}</span>
+                        </div>
+                        <p class="weather-temp">{{ point.temperature }}°C</p>
+                        <p class="weather-type">{{ point.weather_type }}</p>
+                        <p class="weather-meta">
+                            Ощущается {{ point.feels_like }}°C · влажность {{ point.humidity }}% · ветер {{ point.wind_speed }} м/с
+                        </p>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="muted">Прогноз сейчас недоступен.</p>
+                {% endif %}
+            </section>
+
+            <aside class="weather-modal-rates" aria-label="Курсы валют">
+                <div class="stats">
+                    <div class="stat">
+                        <span class="stat-label">Доллар (USD)</span>
+                        <span class="stat-value">{{ header.usd }}</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Евро (EUR)</span>
+                        <span class="stat-value">{{ header.eur }}</span>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>

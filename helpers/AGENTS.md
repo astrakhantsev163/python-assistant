@@ -3,7 +3,7 @@
 | Модуль | Что делает |
 |---|---|
 | `weather.py` | `Weather` — прогноз OpenWeatherMap (`API_KEY`, `FORECAST_URL`), 7 точек, `lru_cache` |
-| `news.py` | `News` — курсы USD/EUR через exchangerate-api (`USD_TOKEN`) |
+| `news.py` | `News` — курсы валют к рублю по XML ЦБ РФ (`CBR_RATES_URL`, ключ не нужен) |
 | `scheduler.py` | Пустое место под планировщик |
 
 ## Правила

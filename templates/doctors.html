@@ -16,25 +16,12 @@
     <link rel="stylesheet" href="/static/styles/weather_cards.css">
     <link rel="stylesheet" href="/static/styles/burger_menu.css">
     <link rel="stylesheet" href="/static/styles/modal_doctors.css">
+    <link rel="stylesheet" href="/static/styles/modal_weather.css">
 </head>
 <body>
-    <header class="site-header">
-        <div class="container header-inner">
-            <a class="brand" href="/">Personal Assistant</a>
-            <input type="checkbox" id="menu-toggle" class="menu-toggle">
-            <label for="menu-toggle" class="menu-icon" aria-label="Открыть меню">
-                <span></span>
-                <span></span>
-                <span></span>
-            </label>
-            <nav class="menu" aria-label="Основная навигация">
-                <ul>
-                    <li><a href="/">Главная</a></li>
-                    <li><a href="/doctors/" class="is-active">Доктора</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
+    {% with active_page='doctors' %}
+    {% include "partials/header.html" %}
+    {% endwith %}
 
     <main>
         <div class="container">
@@ -112,6 +99,9 @@
         </div>
     </footer>
 
+    {% include "partials/weather_modal.html" %}
+
     <script src="/static/javascript/modal_doctors.js"></script>
+    <script src="/static/javascript/weather_modal.js"></script>
 </body>
 </html>

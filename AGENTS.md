@@ -7,7 +7,7 @@ UI — тёмный glassmorphism. Этот файл — короткий инд
 
 ```powershell
 cd D:\Artyom\coding\python-assistant
-.\.venv\Scripts\python.exe main.py      # http://localhost:8000/
+.\.venv\Scripts\python.exe main.py      # http://localhost:8010/
 ```
 
 - Запускать из корня: `.env` читается из текущей папки.

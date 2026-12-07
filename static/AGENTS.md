@@ -11,7 +11,10 @@
 | `styles/buttons.css` | кнопки |
 | `styles/weather_cards.css` | карточки погоды/докторов |
 | `styles/burger_menu.css` | мобильное меню ≤820px |
-| `styles/modal_doctors.css` | модалки |
+| `styles/modal_doctors.css` | модалки (базовые `.modal`, `.close`) |
+| `styles/modal_weather.css` | попап погоды и курсов в шапке |
+
+JavaScript: `javascript/modal_doctors.js` (доктора), `javascript/weather_modal.js` (попап погоды).
 
 Правила:
 
