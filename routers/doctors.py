@@ -3,10 +3,14 @@ from sqlalchemy.orm import Session
 
 from db.cruds import crud_doctors
 from db.schemas import schema_doctors
-from dependencies import get_db, get_header_data
+from dependencies import get_db, get_header_data, require_telegram_user
 from utils.decorators import render_doctors
 
-router = APIRouter(prefix="/doctors", tags=["doctors"])
+router = APIRouter(
+    prefix="/doctors",
+    tags=["doctors"],
+    dependencies=[Depends(require_telegram_user)],
+)
 
 
 @router.get("/")

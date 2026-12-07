@@ -1,4 +1,4 @@
-from config import City, Settings, Translations, build_database_url
+from config import City, Settings, Translations, build_database_url, parse_user_ids
 
 
 def test_choices_ru_contains_all_cities():
@@ -34,3 +34,7 @@ def test_build_database_url_uses_psycopg2():
         == "postgresql+psycopg2://user:pass@db:5432/name"
     )
     assert build_database_url(settings, port=6543).endswith(":6543/name")
+
+def test_parse_user_ids_splits_comma_separated_values():
+    assert parse_user_ids("347889328, 344143362") == frozenset({347889328, 344143362})
+    assert parse_user_ids("") == frozenset()

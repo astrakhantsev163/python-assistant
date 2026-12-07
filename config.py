@@ -25,9 +25,15 @@ class Settings(BaseSettings):
     POSTGRES_PASS: str | None = None
     DB_HOST: str | None = None
     DB_NAME: str | None = None
+    TG_ALLOWED_IDS: str = ""
 
 
 settings = Settings()
+
+
+def parse_user_ids(raw: str) -> frozenset[int]:
+    """Разбирает строку «id1,id2» в множество Telegram user id."""
+    return frozenset(int(part) for part in raw.replace(" ", "").split(",") if part)
 
 
 def build_database_url(settings: Settings, port: int = 5432) -> str:

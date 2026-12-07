@@ -9,16 +9,22 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 from starlette.staticfiles import StaticFiles
 
-from config import logger
+from config import logger, parse_user_ids, settings
 from db.cruds import crud_purchases
 from db.models import models_doctors, models_purchases
 from db.postgres import create_session_factory, engine
-from dependencies import get_db, get_header_data
+from dependencies import (
+    NotAuthorizedError,
+    get_db,
+    get_header_data,
+    require_telegram_user,
+)
 from helpers.news import News
 from helpers.weather import Weather
-from routers import doctors, purchase
+from routers import auth, doctors, purchase
 from telegram_bot.telegram_bot import TelegramBot
-from utils.decorators import render_main_template
+from utils.decorators import render_main_template, templates
+from utils.telegram_auth import TelegramAuth
 from utils.ttl_cache import TTLCache
 
 HEADER_CACHE_TTL_SECONDS = 300
@@ -33,7 +39,7 @@ async def health():
     return {"status": "ok"}
 
 
-@router.get("/")
+@router.get("/", dependencies=[Depends(require_telegram_user)])
 @render_main_template("index.html")
 async def get_main_page(
     request: Request,
@@ -65,6 +71,7 @@ def create_app(
     db_engine: Engine | None = None,
     weather_factory: Callable[[str], Weather] = Weather,
     news_factory: Callable[[], News] = News,
+    telegram_auth: TelegramAuth | None = None,
 ) -> FastAPI:
     """Собирает приложение; зависимости можно заменить в тестах.
 
@@ -72,6 +79,7 @@ def create_app(
     :param db_engine: движок SQLAlchemy; по умолчанию из настроек.
     :param weather_factory: фабрика Weather по названию города.
     :param news_factory: фабрика сервиса курсов валют.
+    :param telegram_auth: проверка Telegram-пользователей; по умолчанию из настроек.
     :return: готовое приложение FastAPI.
     """
     app = FastAPI(lifespan=lifespan)
@@ -81,9 +89,21 @@ def create_app(
     app.state.weather_factory = weather_factory
     app.state.news_factory = news_factory
     app.state.header_cache = TTLCache(ttl_seconds=HEADER_CACHE_TTL_SECONDS)
+    app.state.telegram_auth = telegram_auth or TelegramAuth(
+        bot_token=settings.BOT_TOKEN or "",
+        allowed_ids=parse_user_ids(settings.TG_ALLOWED_IDS),
+    )
+
+    @app.exception_handler(NotAuthorizedError)
+    async def access_denied(request: Request, exc: NotAuthorizedError):
+        """Страница «доступ закрыт»: открывает Mini App и подтверждает вход через Telegram."""
+        return templates.TemplateResponse(
+            request, "access_denied.html", status_code=403
+        )
 
     app.mount("/static", StaticFiles(directory=styles.resolve()), name="static")
     app.include_router(router)
+    app.include_router(auth.router)
     app.include_router(doctors.router)
     app.include_router(purchase.router)
 

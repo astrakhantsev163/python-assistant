@@ -7,10 +7,14 @@ from sqlalchemy.orm import Session
 
 from db.cruds import crud_purchases
 from db.schemas import schema_purchases
-from dependencies import get_db, get_header_data
+from dependencies import get_db, get_header_data, require_telegram_user
 from utils.decorators import render_main_template
 
-router = APIRouter(prefix="/purchase", tags=["purchase"])
+router = APIRouter(
+    prefix="/purchase",
+    tags=["purchase"],
+    dependencies=[Depends(require_telegram_user)],
+)
 
 PURCHASE_URL = "/purchase/"
 

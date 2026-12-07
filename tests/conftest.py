@@ -12,6 +12,10 @@ os.environ.setdefault("BOT_TOKEN", "123456:TEST_TOKEN")
 
 import main  # noqa: E402
 from db.postgres import Base  # noqa: E402
+from utils.telegram_auth import SESSION_COOKIE, TelegramAuth  # noqa: E402
+
+TEST_BOT_TOKEN = "123456:TEST_TOKEN"
+TEST_USER_ID = 111
 
 
 class FakeBot:
@@ -108,18 +112,37 @@ def fake_bot():
 
 
 @pytest.fixture()
-def app(db_engine, fake_bot):
+def telegram_auth() -> TelegramAuth:
+    """Проверка Telegram с тестовым токеном и одним разрешённым пользователем."""
+    return TelegramAuth(bot_token=TEST_BOT_TOKEN, allowed_ids=frozenset({TEST_USER_ID}))
+
+
+@pytest.fixture()
+def app(db_engine, fake_bot, telegram_auth):
     """Приложение с тестовой БД и заглушками внешних сервисов."""
     return main.create_app(
         bot=fake_bot,
         db_engine=db_engine,
         weather_factory=FakeWeather,
         news_factory=FakeNews,
+        telegram_auth=telegram_auth,
     )
 
 
 @pytest.fixture()
-def client(app) -> TestClient:
+def client(app, telegram_auth) -> TestClient:
+    """Клиент с сессией разрешённого пользователя."""
+    test_client = TestClient(app)
+    test_client.cookies.set(SESSION_COOKIE, telegram_auth.issue_session(TEST_USER_ID))
+    try:
+        yield test_client
+    finally:
+        test_client.close()
+
+
+@pytest.fixture()
+def anonymous_client(app) -> TestClient:
+    """Клиент без сессии Telegram."""
     test_client = TestClient(app)
     try:
         yield test_client

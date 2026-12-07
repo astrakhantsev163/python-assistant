@@ -7,9 +7,30 @@ from config import City
 from helpers.news import News
 from helpers.weather import Weather
 from utils.header_data import build_header_data
+from utils.telegram_auth import SESSION_COOKIE, TelegramAuth
 from utils.ttl_cache import TTLCache
 
 DEFAULT_CITY_EN = City.saint_petersburg.en_name
+
+
+class NotAuthorizedError(Exception):
+    """Запрос без действующей сессии Telegram."""
+
+
+def get_telegram_auth(request: Request) -> TelegramAuth:
+    """Проверка Telegram-пользователей из app.state."""
+    return request.app.state.telegram_auth
+
+
+def require_telegram_user(
+    request: Request,
+    auth: TelegramAuth = Depends(get_telegram_auth),
+) -> int:
+    """Возвращает user id из cookie сессии; без неё — NotAuthorizedError."""
+    user_id = auth.user_id_from_session(request.cookies.get(SESSION_COOKIE))
+    if user_id is None:
+        raise NotAuthorizedError()
+    return user_id
 
 
 def get_db(request: Request) -> Iterator[Session]:
