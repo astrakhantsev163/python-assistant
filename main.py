@@ -32,6 +32,12 @@ def get_currency_values(news: News) -> tuple[float | str, float | str]:
         return "Нет данных", "Нет данных"
 
 
+@router.get("/health")
+async def health():
+    """Проверка доступности приложения."""
+    return {"status": "ok"}
+
+
 @router.get("/")
 @render_main_template("index.html")
 async def get_main_page(
