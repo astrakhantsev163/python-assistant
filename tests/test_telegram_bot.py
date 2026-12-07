@@ -91,3 +91,42 @@ def test_news_handler_reports_unavailable_rates(fake_bot):
 
     assert "Не удалось получить курсы валют" in fake_bot.sent_messages[0]
     assert any("главную" in text for text in fake_bot.sent_messages)
+
+
+class PollingStub:
+    def __init__(self, failures):
+        self.failures = failures
+        self.calls = 0
+        self.stopped = False
+
+    def message_handler(self, *args, **kwargs):
+        return lambda func: func
+
+    def polling(self, none_stop=True):
+        self.calls += 1
+        if self.calls <= self.failures:
+            raise ConnectionError("Network is unreachable")
+
+    def stop_bot(self):
+        self.stopped = True
+
+
+def test_run_bot_retries_after_network_error(monkeypatch):
+    monkeypatch.setattr(TelegramBot, "RETRY_DELAY_SECONDS", 0)
+    stub = PollingStub(failures=2)
+    bot = TelegramBot(bot=stub, news=StubNews({}), weather_factory=lambda city: None)
+
+    bot.run_bot()
+
+    assert stub.calls == 3
+
+
+def test_run_bot_does_nothing_after_stop():
+    stub = PollingStub(failures=0)
+    bot = TelegramBot(bot=stub, news=StubNews({}), weather_factory=lambda city: None)
+
+    bot.stop_bot()
+    bot.run_bot()
+
+    assert stub.calls == 0
+    assert stub.stopped is True

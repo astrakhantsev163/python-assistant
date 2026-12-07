@@ -1,4 +1,5 @@
 import logging
+import threading
 
 import telebot
 from telebot.types import ReplyKeyboardRemove
@@ -11,9 +12,12 @@ from helpers.weather import Weather
 class TelegramBot:
     """Telegram-бот «Личный ассистент» на pyTelegramBotAPI."""
 
+    RETRY_DELAY_SECONDS = 30
+
     def __init__(self, bot=None, news=None, weather_factory=Weather):
         """Принимает готового бота и сервисы; без BOT_TOKEN бот отключается."""
         self.bot = bot if bot is not None else self._create_bot()
+        self._stopping = threading.Event()
         logging.basicConfig(level=logging.INFO)
         self.logger = logging.getLogger(__name__)
         self.news = news or News()
@@ -180,11 +184,19 @@ class TelegramBot:
             )
 
     def run_bot(self):
-        """Запускает polling, если бот создан."""
-        if self.bot is not None:
-            self.bot.polling(none_stop=True)
+        """Запускает polling и повторяет попытку после сетевой ошибки."""
+        if self.bot is None:
+            return
+        while not self._stopping.is_set():
+            try:
+                self.bot.polling(none_stop=True)
+                return
+            except Exception as error:
+                self.logger.error(f"Бот остановлен ошибкой: {error}")
+                self._stopping.wait(self.RETRY_DELAY_SECONDS)
 
     def stop_bot(self):
         """Останавливает бота, если он создан."""
+        self._stopping.set()
         if self.bot is not None:
             self.bot.stop_bot()
